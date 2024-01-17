@@ -3,22 +3,26 @@ import { FC } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import Image from "next/image";
 import InsideHoverCard from "./InsideHoverCard";
-import { Dot } from "lucide-react";
+import { ArrowRight, Dot } from "lucide-react";
 
 type NewOnNarutoWatchProps = {
-  newOnNarutoWatch: home["latestEpisodeAnimes"];
+  newOnNarutoWatchData: home["latestEpisodeAnimes"];
 };
 
-const NewOnNarutoWatch: FC<NewOnNarutoWatchProps> = ({
-  newOnNarutoWatch,
-}) => {
+const NewOnNarutoWatch: FC<NewOnNarutoWatchProps> = ({ newOnNarutoWatchData }) => {
   return (
     <>
-      <h3 className="text-2xl  font-bold mt-12 mb-4 text-[#f97316]">
-        New on NarutoWatch
-      </h3>
+      <div className="mt-12 mb-4 flex flex-row justify-between items-center">
+        <h3 className="text-2xl  font-bold text-[#f97316]">
+          New on NarutoWatch
+        </h3>
+        <div className="flex flex-row items-center content-center text-white/30">
+          <div className="text-sm">View more</div>
+          <ArrowRight size={15} className="ml-2 p-0 m-0" />
+        </div>
+      </div>
       <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-x-3 ">
-        {newOnNarutoWatch.map((data) => (
+        {newOnNarutoWatchData.map((data) => (
           <div
             className="group mb-5 w-full space-y-3 after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:shadow-highlight"
             key={data.id}
