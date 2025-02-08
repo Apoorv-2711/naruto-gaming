@@ -53,14 +53,25 @@ export default async function page({ params, searchParams }: Props) {
     outro: { start: number; end: number };
   };
 
-  //   console.log(episodeServer);
+  console.log(episodeServer);
   console.log(videoSrc);
 
   return (
-    <div className=" text-white">
-      <div className="flex mx-auto px-4 sm:px-6 lg:px-32 pt-40">Hello</div>
-      <VideoPlayer episodeServer={episodeServer} videoSrc={videoSrc} />
-      <Episodes episodes={episodes} />
+    <div className="text-white px-5 h-dvh">
+      <div className="mb-4 text-center pt-16 ">
+        <h1 className="text-2xl font-bold mb-2">Advanced Video Player</h1>
+        <p className="text-sm text-gray-600">
+          Work Under Progress, If you can see this, then it's working. Want to
+          help?{" "}
+          <a href="https://twitter.com/Apoorv2711" className="text-media-brand">
+            Dm me on Twitter 😊
+          </a>
+        </p>
+      </div>
+      <div className="grid grid-cols-3 gap-12 mt-6 justify-center items-center mx-auto">
+        <Episodes episodes={episodes} episodeServer={episodeServer} />
+        <VideoPlayer episodeServer={episodeServer} videoSrc={videoSrc} />
+      </div>
     </div>
   );
 }
