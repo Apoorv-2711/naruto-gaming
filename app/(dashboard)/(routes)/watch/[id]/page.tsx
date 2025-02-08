@@ -68,7 +68,7 @@ export default async function page({ params, searchParams }: Props) {
           </a>
         </p>
       </div>
-      <div className="grid grid-cols-3 gap-12 mt-6 justify-center items-center mx-auto">
+      <div className="grid sm:grid-cols-3 gap-12 mt-6 justify-center items-center mx-auto">
         <Episodes episodes={episodes} episodeServer={episodeServer} />
         <VideoPlayer episodeServer={episodeServer} videoSrc={videoSrc} />
       </div>

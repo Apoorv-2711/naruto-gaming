@@ -17,7 +17,7 @@ type Props = {
 
 export default function VideoPlayer({ episodeServer, videoSrc }: Props) {
   return (
-    <main className=" col-span-2">
+    <main className=" sm:col-span-2">
       <div className="w-full max-w-5xl">
         <NewVideoPlayer episodeServer={episodeServer} videoSrc={videoSrc} />
       </div>
