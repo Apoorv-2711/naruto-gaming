@@ -58,7 +58,7 @@ function CaptionSubmenu() {
         label="Captions"
         hint={hint}
         disabled={options.disabled}
-        icon={ClosedCaptionsIcon}
+        icon={ClosedCaptionsIcon as React.ComponentType}
       />
       <Menu.Content className={submenuClass}>
         <Menu.RadioGroup
@@ -95,7 +95,7 @@ export interface SubmenuButtonProps {
   label: string;
   hint: string;
   disabled?: boolean;
-  icon: ReactElement;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 function SubmenuButton({
