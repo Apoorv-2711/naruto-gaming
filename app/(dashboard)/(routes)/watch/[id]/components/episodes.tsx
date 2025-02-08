@@ -14,7 +14,7 @@ type Props = {
 export default function Episodes({ episodes, episodeServer }: Props) {
   const router = useRouter();
   return (
-    <div className="flex h-96 bg-black">
+    <div className="flex h-96 bg-black justify-center w-full mx-auto">
       <ScrollArea className=" bg-gray-900 p-4  w-full">
         <div className="mb-4">
           <div className="flex items-center justify-between">
