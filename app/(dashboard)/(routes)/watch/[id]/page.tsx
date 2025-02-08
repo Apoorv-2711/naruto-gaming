@@ -61,7 +61,7 @@ export default async function page({ params, searchParams }: Props) {
       <div className="mb-4 text-center pt-16 ">
         <h1 className="text-2xl font-bold mb-2">Advanced Video Player</h1>
         <p className="text-sm text-gray-600">
-          Work Under Progress, If you can see this, then it's working. Want to
+          Work Under Progress, If you can see this, then it&apos;s working. Want to
           help?{" "}
           <a href="https://twitter.com/Apoorv2711" className="text-media-brand">
             Dm me on Twitter 😊

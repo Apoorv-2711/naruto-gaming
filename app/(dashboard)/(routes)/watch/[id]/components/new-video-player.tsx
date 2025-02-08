@@ -1,6 +1,6 @@
 "use client";
 import "@vidstack/react/player/styles/base.css";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   isHLSProvider,
@@ -30,10 +30,11 @@ type Props = {
 
 const NewVideoPlayer = ({ episodeServer, videoSrc }: Props) => {
   let player = useRef<MediaPlayerInstance>(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     // Subscribe to state updates.
-    return player.current!.subscribe(({ paused, viewType }) => {
+    return player.current!.subscribe(({ paused, viewType,  }) => {
       console.log('is paused?', '->', paused);
       // console.log('is audio view?', '->', state.viewType === 'audio');
     });
