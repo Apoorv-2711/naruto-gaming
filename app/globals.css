@@ -51,6 +51,9 @@ body,
     --ring: 222.2 84% 4.9%;
 
     --radius: 0.5rem;
+
+    --media-brand: 245 245 245;
+    --media-focus: 78 156 246;
   }
 
   .dark {
@@ -81,6 +84,9 @@ body,
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
+
+    --media-brand: 245 245 245;
+    --media-focus: 78 156 246;
   }
 }
 

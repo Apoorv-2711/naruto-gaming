@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const Navbar = () => {
   const [navbar, setNavbar] = useState<boolean>(false);
@@ -45,14 +46,16 @@ const Navbar = () => {
             </div>
           </SheetContent>
         </Sheet>
-        <Image
-          alt="Logo"
-          className="object-contain"
-          src="/logo.png"
-          width={50}
-          height={50}
-          priority
-        />
+        <Link href="/home">
+          <Image
+            alt="Logo"
+            className="object-contain"
+            src="/logo.png"
+            width={50}
+            height={50}
+            priority
+          />
+        </Link>
         <div className="relative hidden md:block">
           <input
             className="pl-10 pr-4 py-2 bg-[#333] rounded text-white placeholder-gray-400 w-full focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-opacity-50"
