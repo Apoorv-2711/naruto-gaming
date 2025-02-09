@@ -123,13 +123,15 @@ export default function CarouselItems({ carouselData }: Props) {
                         ...
                       </p>
                       <div className="flex space-x-4">
-                        <Button
-                          variant="default"
-                          className="flex justify-center items-center gap-x-1 bg-[#f97316] hover:bg-[#f94f31] transition-colors duration-300 ease-out"
-                        >
-                          <PlayCircleIcon size={15} />
-                          <span>Watch Now</span>
-                        </Button>
+                        <Link href={`watch/${item.id}`}>
+                          <Button
+                            variant="default"
+                            className="flex justify-center items-center gap-x-1 bg-[#f97316] hover:bg-[#f94f31] transition-colors duration-300 ease-out"
+                          >
+                            <PlayCircleIcon size={15} />
+                            <span>Watch Now</span>
+                          </Button>
+                        </Link>
                         <Link href={`anime/${item.id}`}>
                           <Button
                             variant="secondary"

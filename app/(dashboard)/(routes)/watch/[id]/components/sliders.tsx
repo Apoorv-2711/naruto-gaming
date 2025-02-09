@@ -49,7 +49,6 @@ export function Time({ thumbnails }: TimeSliderProps) {
         {thumbnails ? (
           <TimeSlider.Thumbnail.Root
             src={thumbnails}
-            
             className="block h-[var(--thumbnail-height)] max-h-[160px] min-h-[80px] w-[var(--thumbnail-width)] min-w-[120px] max-w-[180px] overflow-hidden border border-white bg-black"
           >
             <TimeSlider.Thumbnail.Img />

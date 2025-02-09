@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowRightIcon, Dot, Mic, Subtitles } from "lucide-react";
@@ -24,22 +24,24 @@ const AnimeList: React.FC<AnimeListPorps> = ({ data, header, className }) => {
     <div className={` text-white p-4 rounded-md ${className}`}>
       <h2 className="text-xl font-bold mb-4 text-[#f97316]">{header}</h2>
       <div className="space-y-4">
-        {data.map((item) => (
-          <>
+        {data.map((item, idx) => (
+          <Fragment key={idx + "__VK__AJ__NG"}>
             <div className="flex flex-row justify-start space-x-3">
               <HoverCard openDelay={0} closeDelay={0}>
                 <HoverCardTrigger asChild>
-                  <Image
-                    alt={item.name ? item.name : "__VK__APOORV__NG"}
-                    className="w-16 h-20 rounded-md mb-2 "
-                    height="1080"
-                    src={item.poster ? item.poster : "/logo.png"}
-                    style={{
-                      aspectRatio: "75/75",
-                      objectFit: "cover",
-                    }}
-                    width="1080"
-                  />
+                  <Link href={`/anime/${item.id}`} passHref>
+                    <Image
+                      alt={item.name ? item.name : "__VK__AJ__NG"}
+                      className="w-16 h-20 rounded-md mb-2 "
+                      height="1080"
+                      src={item.poster ? item.poster : "/logo.png"}
+                      style={{
+                        aspectRatio: "75/75",
+                        objectFit: "cover",
+                      }}
+                      width="1080"
+                    />
+                  </Link>
                 </HoverCardTrigger>
                 <HoverCardContent className=" dark min-w-[350px] w-min  bg-[#49494929] text-white rounded-lg border-none bg-opacity-60 backdrop-blur-lg p-0 m-0">
                   <InsideHoverCard id={item?.id} />
@@ -75,7 +77,7 @@ const AnimeList: React.FC<AnimeListPorps> = ({ data, header, className }) => {
               </div>
             </div>
             <Separator className=" bg-gray-800 h-[0.5px] rounded-full" />
-          </>
+          </Fragment>
         ))}
       </div>
       <Link
