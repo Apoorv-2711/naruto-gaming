@@ -18,6 +18,8 @@ const anime = async (props: Props) => {
     staleTime: 0,
   });
 
+  console.log(data.anime);
+
   return (
     <div>
       <Info animeData={data} />

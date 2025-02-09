@@ -27,7 +27,13 @@ type Props = {
 };
 
 const NewVideoPlayer = ({ episodeServer }: Props) => {
-  const [server, setServer] = useState<string>("hd-1");
+  const [server, setServer] = useState<string>(
+    episodeServer.sub[0] && episodeServer.sub[0].serverName
+      ? episodeServer.sub[0].serverName
+      : episodeServer.dub[0] && episodeServer.dub[0].serverName
+      ? episodeServer.dub[0].serverName
+      : ""
+  );
   const [category, setCategory] = useState("sub");
   const { data, isLoading, isError } = useQuery({
     queryKey: [
@@ -67,10 +73,6 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
     nativeEvent: MediaCanPlayEvent
   ) {
     console.log("can play", "->", detail);
-  }
-
-  if (data?.error || isError) {
-    return <div>Failed to fetch data</div>;
   }
 
   return (

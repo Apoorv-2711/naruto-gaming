@@ -1,10 +1,10 @@
-import { home } from "@/types/types";
 import { FC } from "react";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import Image from "next/image";
 import InsideHoverCard from "./InsideHoverCard";
 import { ArrowRight, Dot } from "lucide-react";
 import { ScrapedHomePage } from "@/types/scrapper/homePage";
+import Link from "next/link";
 
 type NewOnNarutoWatchProps = {
   newOnNarutoWatchData: ScrapedHomePage["latestEpisodeAnimes"];
@@ -32,23 +32,25 @@ const NewOnNarutoWatch: FC<NewOnNarutoWatchProps> = ({
           >
             <HoverCard openDelay={0} closeDelay={0}>
               <HoverCardTrigger asChild>
-                <Image
-                  alt={data.name ? data.name : "__VK__APOORV__NG"}
-                  className="transform rounded-lg brightness-90 transition will-change-auto hover:blur-sm group-hover:brightness-100"
-                  style={{
-                    transform: "translate3d(0, 0, 0)",
-                    aspectRatio: "3/4",
-                    objectFit: "cover",
-                    objectPosition: "center",
-                  }}
-                  src={data.poster ? data.poster : "/logo.png"}
-                  width={720}
-                  height={480}
-                  sizes="(max-width: 640px) 100vw,
+                <Link href={`/anime/${data.id}`} passHref>
+                  <Image
+                    alt={data.name ? data.name : "__VK__APOORV__NG"}
+                    className="transform rounded-lg brightness-90 transition will-change-auto hover:blur-sm group-hover:brightness-100"
+                    style={{
+                      transform: "translate3d(0, 0, 0)",
+                      aspectRatio: "3/4",
+                      objectFit: "cover",
+                      objectPosition: "center",
+                    }}
+                    src={data.poster ? data.poster : "/logo.png"}
+                    width={720}
+                    height={480}
+                    sizes="(max-width: 640px) 100vw,
                   (max-width: 1280px) 50vw,
                   (max-width: 1536px) 33vw,
                   25vw"
-                />
+                  />
+                </Link>
               </HoverCardTrigger>
               <HoverCardContent className=" dark min-w-[350px] w-min  bg-[#25242489] text-white rounded-lg border-none bg-opacity-60 backdrop-blur-lg p-0 m-0">
                 <InsideHoverCard id={data?.id} />

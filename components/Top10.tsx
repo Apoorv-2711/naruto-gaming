@@ -6,6 +6,7 @@ import { Separator } from "./ui/separator";
 import Image from "next/image";
 import { Badge } from "./ui/badge";
 import { ScrapedHomePage } from "@/types/scrapper/homePage";
+import Link from "next/link";
 
 type Top10Props = {
   top10Data: ScrapedHomePage["top10Animes"];
@@ -98,9 +99,11 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
                     width="1080"
                   />
                   <div className="flex flex-col items-start space-y-2 w-full text-white">
-                    <h3 className="font-semibold cursor-pointer hover:text-[#f97316]">
-                      {anime.name}
-                    </h3>
+                    <Link href={`/anime/${anime.id}`} passHref>
+                      <h3 className="font-semibold cursor-pointer hover:text-[#f97316]">
+                        {anime.name}
+                      </h3>
+                    </Link>
                     <div className="flex flex-row gap-x-[1px] items-center justify-center">
                       <Badge
                         variant="secondary"
