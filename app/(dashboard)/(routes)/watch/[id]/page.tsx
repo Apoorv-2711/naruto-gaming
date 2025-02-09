@@ -32,37 +32,15 @@ export default async function page({ params, searchParams }: Props) {
     staleTime: 0,
   });
 
-  const videoSrc = (await queryClient.fetchQuery({
-    queryKey: [
-      "video-src",
-      searchParams.ep,
-      episodeServer.sub[0].serverName,
-      id,
-    ],
-    queryFn: async () =>
-      await getAnimeEpisodeSources(
-        episodeServer.episodeId,
-        episodeServer.sub[0].serverName as AnimeServers,
-        "sub"
-      ),
-    staleTime: 0,
-  })) as {
-    sources: { url: string; type: string }[];
-    tracks: { file: string; label: string; kind: string; default?: boolean }[];
-    intro: { start: number; end: number };
-    outro: { start: number; end: number };
-  };
-
   console.log(episodeServer);
-  console.log(videoSrc);
 
   return (
-    <div className="text-white px-5 h-dvh">
+    <div className="text-white px-5 min-h-dvh pb-52">
       <div className="mb-4 text-center pt-16 ">
         <h1 className="text-2xl font-bold mb-2">Advanced Video Player</h1>
         <p className="text-sm text-gray-600">
-          Work Under Progress, If you can see this, then it&apos;s working. Want to
-          help?{" "}
+          Work Under Progress, If you can see this, then it&apos;s working. Want
+          to help?{" "}
           <a href="https://twitter.com/Apoorv2711" className="text-media-brand">
             Dm me on Twitter 😊
           </a>
@@ -70,7 +48,7 @@ export default async function page({ params, searchParams }: Props) {
       </div>
       <div className="grid sm:grid-cols-3 gap-12 mt-6 justify-center items-center mx-auto">
         <Episodes episodes={episodes} episodeServer={episodeServer} />
-        <VideoPlayer episodeServer={episodeServer} videoSrc={videoSrc} />
+        <VideoPlayer episodeServer={episodeServer} />
       </div>
     </div>
   );

@@ -207,3 +207,33 @@ export type estimateSchedule = {
     }
   ];
 };
+
+export type AnimeEpisodeServers = {
+  success: boolean;
+  data: {
+    tracks: [
+      {
+        file: string;
+        label?: string;
+        kind: string;
+        default?: boolean;
+      }
+    ];
+    intro: {
+      start: number;
+      end: number;
+    };
+    outro: {
+      start: number;
+      end: number;
+    };
+    sources: [
+      {
+        url: string;
+        type: string;
+      }
+    ];
+    anilistID: number;
+    malID: number;
+  };
+};

@@ -6,7 +6,6 @@ import {
   isHLSProvider,
   MediaPlayer,
   MediaProvider,
-  Poster,
   Track,
   type MediaCanPlayDetail,
   type MediaCanPlayEvent,
@@ -14,28 +13,40 @@ import {
   type MediaProviderAdapter,
   type MediaProviderChangeEvent,
 } from "@vidstack/react";
-import { textTracks } from "./tracks";
 import { VideoLayout } from "./video-layout";
 import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
+import { useQuery } from "@tanstack/react-query";
+import { AnimeServers } from "@/types/anime";
+import { getAnimeServers } from "@/actions/anime";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Props = {
   episodeServer: ScrapedEpisodeServers;
-  videoSrc?: {
-    sources: { url: string; type: string }[];
-    tracks: { file: string; label: string; kind: string; default?: boolean }[];
-    intro: { start: number; end: number };
-    outro: { start: number; end: number };
-  };
 };
 
-const NewVideoPlayer = ({ episodeServer, videoSrc }: Props) => {
+const NewVideoPlayer = ({ episodeServer }: Props) => {
+  const [server, setServer] = useState<string>("hd-1");
+  const [category, setCategory] = useState("sub");
+  const { data, isLoading, isError } = useQuery({
+    queryKey: [
+      "animeEpisodeSources",
+      episodeServer.episodeId,
+      server,
+      category,
+    ],
+    queryFn: async () =>
+      await getAnimeServers(episodeServer.episodeId, server, category),
+    staleTime: 0,
+  });
+
   let player = useRef<MediaPlayerInstance>(null);
-  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     // Subscribe to state updates.
-    return player.current!.subscribe(({ paused, viewType,  }) => {
-      console.log('is paused?', '->', paused);
+    return player.current!.subscribe(({ paused, viewType }) => {
+      // console.log("is paused?", "->", paused);
       // console.log('is audio view?', '->', state.viewType === 'audio');
     });
   }, []);
@@ -55,15 +66,24 @@ const NewVideoPlayer = ({ episodeServer, videoSrc }: Props) => {
     detail: MediaCanPlayDetail,
     nativeEvent: MediaCanPlayEvent
   ) {
-    console.log('can play', '->', detail);
+    console.log("can play", "->", detail);
   }
+
+  if (data?.error || isError) {
+    return <div>Failed to fetch data</div>;
+  }
+
   return (
     <div>
+      {/* <Skeleton className="w-full aspect-video bg-white/50" /> */}
+
       <MediaPlayer
-        title="Sprite Fight"
+        title={episodeServer.episodeId}
         src={
-          videoSrc?.sources && videoSrc.sources[0] && videoSrc.sources[0].url
-            ? videoSrc.sources[0].url
+          data?.data?.sources &&
+          data?.data.sources[0] &&
+          data?.data.sources[0].url
+            ? data?.data.sources[0].url
             : ""
         }
         className="w-full aspect-video bg-slate-900 text-white font-sans overflow-hidden rounded-md ring-media-focus data-[focus]:ring-4"
@@ -72,16 +92,23 @@ const NewVideoPlayer = ({ episodeServer, videoSrc }: Props) => {
         onProviderChange={onProviderChange}
         onCanPlay={onCanPlay}
         ref={player}
+        load="visible"
       >
         <MediaProvider>
-          <Poster
+          {/* <Poster
             className="absolute inset-0 block h-full w-full rounded-md opacity-0 transition-opacity data-[visible]:opacity-100 object-cover"
             src="https://files.vidstack.io/sprite-fight/poster.webp"
             alt="Girl walks into campfire with gnomes surrounding her friend ready for their next meal!"
-          />
-          {videoSrc?.tracks &&
-            videoSrc.tracks.length > 0 &&
-            videoSrc.tracks
+          /> */}
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Skeleton className="w-full aspect-video bg-white/50" />
+            </div>
+          )}
+
+          {data?.data?.tracks &&
+            data?.data?.tracks.length > 0 &&
+            data?.data.tracks
               .filter((track) => track.kind === "captions")
               .map((track) => (
                 <Track
@@ -95,14 +122,74 @@ const NewVideoPlayer = ({ episodeServer, videoSrc }: Props) => {
 
         <VideoLayout
           thumbnails={
-            (videoSrc?.tracks &&
-              videoSrc.tracks.length > 0 &&
-              videoSrc.tracks.find((track) => track.kind === "thumbnails")
+            (data?.data?.tracks &&
+              data?.data.tracks.length > 0 &&
+              data?.data.tracks.find((track) => track.kind === "thumbnails")
                 ?.file) ||
             ""
           }
         />
       </MediaPlayer>
+
+      <Card className="bg-gray-900 border-t border-gray-800 p-4">
+        <div className="flex justify-between items-start">
+          <div className="bg-pink-100 text-pink-900 rounded-md p-3">
+            <p className="font-medium">You are watching</p>
+            <p className="font-bold">Episode {episodeServer.episodeNo}</p>
+            <p className="text-xs mt-1">
+              If current server doesn&apos;t work please try other servers
+              beside.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <span className="text-white mr-4">SUB:</span>
+              {episodeServer.sub.map((ser) => (
+                <Button
+                  key={ser.serverId}
+                  variant="secondary"
+                  className={`mr-2 uppercase 
+                  ${
+                    server === ser.serverName && category === "sub"
+                      ? "bg-pink-500"
+                      : ""
+                  }
+                    `}
+                  onClick={() => {
+                    setServer(ser.serverName);
+                    setCategory("sub");
+                  }}
+                >
+                  {ser.serverName}
+                </Button>
+              ))}
+            </div>
+            <div>
+              <span className="text-white mr-4">DUB:</span>
+              {episodeServer.dub.map((ser) => (
+                <Button
+                  key={ser.serverId}
+                  variant="secondary"
+                  className={`mr-2 uppercase 
+                  ${
+                    server === ser.serverName && category === "dub"
+                      ? "bg-pink-500"
+                      : ""
+                  }
+                    `}
+                  onClick={() => {
+                    setServer(ser.serverName);
+                    setCategory("dub");
+                  }}
+                >
+                  {ser.serverName}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 };
