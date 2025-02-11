@@ -16,11 +16,12 @@ import {
 import { VideoLayout } from "./video-layout";
 import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
 import { useQuery } from "@tanstack/react-query";
-import { AnimeServers } from "@/types/anime";
 import { getAnimeServers } from "@/actions/anime";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type Props = {
   episodeServer: ScrapedEpisodeServers;
@@ -35,6 +36,7 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
       : ""
   );
   const [category, setCategory] = useState("sub");
+  const [isBuffering, setIsBuffering] = useState(false);
   const { data, isLoading, isError } = useQuery({
     queryKey: [
       "animeEpisodeSources",
@@ -51,9 +53,16 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
 
   useEffect(() => {
     // Subscribe to state updates.
-    return player.current!.subscribe(({ paused, viewType }) => {
-      // console.log("is paused?", "->", paused);
-      // console.log('is audio view?', '->', state.viewType === 'audio');
+    return player.current!.subscribe(({ paused, viewType, playing }) => {
+      console.log("paused", "->", paused);
+      console.log("playing", "->", playing);
+      // Give a logic to show buffering indicator.
+
+      if (!paused && !playing) {
+        setIsBuffering((prev) => !prev);
+      } else {
+        setIsBuffering(false);
+      }
     });
   }, []);
 
@@ -121,7 +130,16 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
                 />
               ))}
         </MediaProvider>
-
+        <div
+          className={cn(
+            "absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-all duration-300 ",
+            {
+              hidden: !isBuffering,
+            }
+          )}
+        >
+          <Loader2 className="text-white w-16 h-16 animate-spin" />
+        </div>
         <VideoLayout
           thumbnails={
             (data?.data?.tracks &&

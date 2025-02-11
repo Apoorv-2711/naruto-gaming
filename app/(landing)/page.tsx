@@ -2,28 +2,14 @@ import Particles from "@/components/Particles";
 import { Button } from "@/components/ui/button";
 import { ShootingStars } from "@/components/ui/shooting-stars";
 import { StarsBackground } from "@/components/ui/stars-background";
-import { TypewriterEffectSmooth } from "@/components/ui/typewriter-effect";
 import Link from "next/link";
 import React from "react";
 
 const navigation = [{ name: "Go to Home Page", href: "/home" }];
 
-const words = [
-  {
-    text: "Naruto",
-    className:
-      "z-10 text-4xl duration-1000 text-white cursor-default  animate-title font-display sm:text-6xl md:text-9xl whitespace-nowrap ",
-  },
-  {
-    text: "GaminG",
-    className:
-      "z-10 text-4xl duration-1000 text-white cursor-default  animate-title font-display sm:text-6xl md:text-9xl whitespace-nowrap ",
-  },
-];
-
 const LandingPage = () => {
   return (
-    <div className="flex flex-col items-center justify-center w-screen h-dvh h-full overflow-hidden bg-black from-black via-zinc-600/20 to-black">
+    <div className="flex flex-col items-center justify-center w-screen  h-full overflow-hidden bg-black from-black via-zinc-600/20 to-black">
       <nav className="my-16 animate-fade-in z-10">
         <ul className="flex items-center justify-center gap-4">
           {navigation.map((item) => (

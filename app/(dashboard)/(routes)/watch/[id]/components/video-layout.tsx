@@ -25,7 +25,7 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
       >
         <div className="flex-1" />
         <Controls.Group className="flex w-full items-center px-2">
-          <Sliders.Time thumbnails={thumbnails}  />
+          <Sliders.Time thumbnails={thumbnails} />
         </Controls.Group>
         <Controls.Group className="-mt-0.5 flex w-full items-center px-2 pb-2">
           <Buttons.Play tooltipPlacement="top start" />
