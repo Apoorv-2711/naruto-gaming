@@ -35,7 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${poppins.className} scrollbar-thin scrollbar-thumb-orange-500 scrollbar-track-gray-900 scrollbar-thumb-rounded scrollbar-thumb-opacity-50 scrollbar-track-opacity-50`}
+        className={`${poppins.className} dark scrollbar-thin scrollbar-thumb-orange-500 scrollbar-track-gray-900 scrollbar-thumb-rounded scrollbar-thumb-opacity-50 scrollbar-track-opacity-50`}
       >
         <TanstackProvider>
           <NextTopLoader showSpinner={false} color="#f97316" />

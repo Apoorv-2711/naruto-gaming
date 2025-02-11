@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SearchBar } from "./SearchBar";
 
 const Navbar = () => {
   const [navbar, setNavbar] = useState<boolean>(false);
@@ -56,17 +57,18 @@ const Navbar = () => {
             priority
           />
         </Link>
-        <div className="relative hidden md:block">
+        {/* <div className="relative hidden md:block">
           <input
             className="pl-10 pr-4 py-2 bg-[#333] rounded text-white placeholder-gray-400 w-full focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-opacity-50"
             placeholder="Search anime..."
             type="text"
           />
           <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-        </div>
+        </div> */}
+        <SearchBar />
       </div>
       <div className="flex items-center space-x-4">
-        <SearchIcon className="text-white w-6 h-6 md:hidden block " />
+        {/* <SearchIcon className="text-white w-6 h-6 md:hidden block " /> */}
         <Avatar>
           <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
           <AvatarFallback>CN</AvatarFallback>
