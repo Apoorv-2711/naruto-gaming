@@ -4,16 +4,21 @@ import {
   Menu,
   Tooltip,
   useCaptionOptions,
+  usePlaybackRateOptions,
+  useVideoQualityOptions,
   type MenuPlacement,
   type TooltipPlacement,
 } from "@vidstack/react";
 import {
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClosedCaptionsIcon,
+  OdometerIcon,
   RadioButtonIcon,
   RadioButtonSelectedIcon,
   SettingsIcon,
+  SettingsMenuIcon,
 } from "@vidstack/react/icons";
 
 import { buttonClass, tooltipClass } from "./buttons";
@@ -44,6 +49,8 @@ export function Settings({ placement, tooltipPlacement }: SettingsProps) {
       </Tooltip.Root>
       <Menu.Content className={menuClass} placement={placement}>
         <CaptionSubmenu />
+        <QualitySubmenu />
+        <SpeedSubmenu />
       </Menu.Content>
     </Menu.Root>
   );
@@ -68,6 +75,70 @@ function CaptionSubmenu() {
           {options.map(({ label, value, select }) => (
             <Radio value={value} onSelect={select} key={value}>
               {label}
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+      </Menu.Content>
+    </Menu.Root>
+  );
+}
+
+function QualitySubmenu() {
+  const options = useVideoQualityOptions(),
+    currentQuality = options.selectedQuality?.height,
+    hint =
+      options.selectedValue !== "auto" && currentQuality
+        ? `${currentQuality}p`
+        : `Auto${currentQuality ? ` (${currentQuality}p)` : ""}`;
+  return (
+    <Menu.Root>
+      <SubmenuButton
+        label="Quality"
+        hint={hint}
+        disabled={options.disabled}
+        icon={SettingsMenuIcon}
+      />
+      <Menu.Content className={submenuClass}>
+        <Menu.RadioGroup
+          className="w-full flex flex-col"
+          value={options.selectedValue}
+        >
+          {options.map(({ label, value, bitrateText, select }) => (
+            <Radio value={value} onSelect={select} key={value}>
+              <span className="text-sm">{label}</span>
+              <span className="text-xs text-gray-500">
+                {bitrateText ? (
+                  <span className="text-gray-500"> | {bitrateText}</span>
+                ) : null}
+              </span>
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+      </Menu.Content>
+    </Menu.Root>
+  );
+}
+
+function SpeedSubmenu() {
+  const options = usePlaybackRateOptions(),
+    hint =
+      options.selectedValue === "1" ? "Normal" : options.selectedValue + "x";
+  return (
+    <Menu.Root>
+      <SubmenuButton
+        label="Speed"
+        hint={hint}
+        disabled={options.disabled}
+        icon={OdometerIcon}
+      />
+      <Menu.Content className="vds-menu-items">
+        <Menu.RadioGroup
+          className="vds-radio-group"
+          value={options.selectedValue}
+        >
+          {options.map(({ label, value, select }) => (
+            <Radio value={value} onSelect={select} key={value}>
+              <span className="vds-radio-label">{label}</span>
             </Radio>
           ))}
         </Menu.RadioGroup>
