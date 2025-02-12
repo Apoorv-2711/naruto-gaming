@@ -1,10 +1,7 @@
 import { getAnimeEpisodes } from "@/server/narutogaming/scrappers/animeEpisodes";
 import { QueryClient } from "@tanstack/react-query";
-import React from "react";
 import VideoPlayer from "./components/video-player";
 import { getEpisodeServers } from "@/server/narutogaming/scrappers/episodeServers";
-import { getAnimeEpisodeSources } from "@/server/narutogaming/scrappers/animeEpisodeSrcs";
-import { AnimeServers } from "@/types/anime";
 import Episodes from "./components/episodes";
 
 type Props = {
@@ -20,15 +17,22 @@ export default async function page({ params, searchParams }: Props) {
   const { id } = params;
 
   const queryClient = new QueryClient();
+
   const episodes = await queryClient.fetchQuery({
     queryKey: ["animeWatchInfo", id, searchParams.ep],
     queryFn: async () => await getAnimeEpisodes(id),
     staleTime: 0,
   });
 
+  const episode = searchParams.ep
+    ? `${id}?ep=${searchParams.ep}`
+    : episodes.episodes[0].episodeId;
+
+  console.log(episode, "episode");
+
   const episodeServer = await queryClient.fetchQuery({
-    queryKey: ["episodeServerInfo", searchParams.ep, id],
-    queryFn: async () => await getEpisodeServers(`${id}?ep=${searchParams.ep}`),
+    queryKey: ["episodeServerInfo", episode, id],
+    queryFn: async () => await getEpisodeServers(`${episode}`),
     staleTime: 0,
   });
 
