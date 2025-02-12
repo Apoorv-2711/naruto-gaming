@@ -3,25 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { type DialogProps } from "@radix-ui/react-dialog";
-import { Circle, File, Laptop, Moon, Subtitles, Sun } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "./ui/command";
+import { CommandDialog, CommandInput, CommandSeparator } from "./ui/command";
 import { useQuery } from "@tanstack/react-query";
 import { getSearchSuggestion } from "@/actions/search-suggestion";
 import { ScrapedAnimeSearchSuggestion } from "@/types/scrapper/animeSearchSuggestion";
 import Image from "next/image";
-import { Badge } from "./ui/badge";
-import Link from "next/link";
 
 export function SearchBar({ ...props }: DialogProps) {
   const router = useRouter();
@@ -85,6 +74,8 @@ export function SearchBar({ ...props }: DialogProps) {
     return () => clearTimeout(timeout);
   }, [searching]);
 
+  console.log(searchedResults, "searchedResults");
+
   return (
     <>
       <Button
@@ -114,7 +105,7 @@ export function SearchBar({ ...props }: DialogProps) {
             {searchedResults?.suggestions.map((item, idx) => (
               <React.Fragment key={idx + "__VK__AJ__NG"}>
                 <div
-                  className="flex flex-row justify-start items-start space-x-3 hover:bg-gray-50/10 rounded-lg transition-all duration-200 p-2 cursor-pointer"
+                  className="flex flex-row justify-start items-start space-x-3 hover:bg-primary/10 rounded-lg transition-all duration-200 p-2 cursor-pointer __VK__AJ__NG"
                   onClick={() => {
                     runCommand(() => {
                       router.push(`/anime/${item.id}`);
@@ -133,8 +124,15 @@ export function SearchBar({ ...props }: DialogProps) {
                     width="1080"
                   />
 
-                  <div className="flex flex-col items-start space-y-2">
-                    <h3 className="font-semibold">{item.name}</h3>
+                  <div className="flex flex-col items-start space-y-1 w-full truncate">
+                    <h3 className="font-semibold text-sm">{item.name}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {item.jname}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.moreInfo[0]} • {item.moreInfo[1]} •{" "}
+                      {item.moreInfo[2]}
+                    </p>
                   </div>
                 </div>
               </React.Fragment>
