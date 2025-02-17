@@ -16,7 +16,7 @@ import {
 import { VideoLayout } from "./video-layout";
 import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
 import { useQuery } from "@tanstack/react-query";
-import { getAnimeServers } from "@/actions/anime";
+import { getAnimeStreamingLink } from "@/actions/anime-streaming-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,14 +38,9 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
   const [category, setCategory] = useState("sub");
   const [isBuffering, setIsBuffering] = useState(false);
   const { data, isLoading, isError } = useQuery({
-    queryKey: [
-      "animeEpisodeSources",
-      episodeServer.episodeId,
-      server,
-      category,
-    ],
+    queryKey: ["animeStreamingLink", episodeServer.episodeId, server, category],
     queryFn: async () =>
-      await getAnimeServers(episodeServer.episodeId, server, category),
+      await getAnimeStreamingLink(episodeServer.episodeId, server, category),
     staleTime: 0,
   });
 
@@ -72,7 +67,14 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
   ) {
     // We can configure provider's here.
     if (isHLSProvider(provider)) {
-      provider.config = {};
+      provider.config = {
+        // xhrSetup(xhr, url) {
+        //   // Add custom headers to the request.
+        //   xhr.setRequestHeader("Origin", "https://megacloud.tv");
+        //   xhr.setRequestHeader("Referer", "https://megacloud.tv/");
+        // },
+      };
+      // return provider;
     }
   }
 
@@ -94,7 +96,7 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
           data?.data?.sources &&
           data?.data.sources[0] &&
           data?.data.sources[0].url
-            ? data?.data.sources[0].url
+            ? `${data?.data.sources[0].url}`
             : ""
         }
         className="w-full aspect-video bg-slate-900 text-white font-sans overflow-hidden rounded-md ring-media-focus data-[focus]:ring-4"
@@ -138,7 +140,7 @@ const NewVideoPlayer = ({ episodeServer }: Props) => {
             }
           )}
         >
-          <Loader2 className="text-white w-16 h-16 animate-spin" />
+          <Loader2 className="text-white size-10 animate-spin" />
         </div>
         <VideoLayout
           thumbnails={
