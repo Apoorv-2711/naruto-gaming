@@ -1,61 +1,74 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { ScrapedAnimeEpisodes } from "@/types/scrapper/animeEpisodes";
-import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
 import { useRouter } from "next/navigation";
 import React from "react";
 
 type Props = {
-  episodes: ScrapedAnimeEpisodes;
-  episodeServer: ScrapedEpisodeServers;
+  episodes?: ScrapedAnimeEpisodes;
+  isEpisodesLoading?: boolean;
+  isEpisodesError?: boolean;
+  activeEpisode?: string | null;
 };
 
-export default function Episodes({ episodes, episodeServer }: Props) {
+export default function Episodes({
+  episodes,
+  activeEpisode,
+  isEpisodesLoading,
+  isEpisodesError,
+}: Props) {
   const router = useRouter();
-  return (
-    <div className="flex h-96 bg-black justify-center w-full mx-auto">
-      <ScrollArea className=" bg-gray-900 p-4  w-full">
-        <div className="mb-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-white">List of episodes:</h2>
-            <select className="bg-gray-800 text-white text-sm rounded-md px-2 py-1">
-              <option>EPS: 001-100</option>
-            </select>
-          </div>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Number of Ep"
-              className="w-full mt-2 bg-gray-800 text-white rounded-md px-3 py-1"
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-5 gap-1">
-          {episodes.episodes.map((ep) => (
-            <Button
-              key={ep.episodeId}
-              variant={
-                ep.episodeId === episodeServer.episodeId ? "secondary" : "ghost"
-              }
-              className={`h-10 ${
-                ep.episodeId === episodeServer.episodeId
-                  ? "bg-pink-500"
-                  : "bg-gray-800"
-              } text-white hover:bg-gray-700`}
-              onClick={() => router.push(`/watch/${ep.episodeId}`)}
-            >
-              {ep.number}
-            </Button>
-          ))}
+  const handelEpisodeSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log(e.target.value);
+  };
+
+  return (
+    <aside className="w-full md:w-[280px] xl:w-[320px] order-2 md:order-1">
+      <div className="mb-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold">List of episodes:</h3>
         </div>
-      </ScrollArea>
-      {/* {episodes.episodes.map((episode) => (
-        <Link href={`/watch/${episode.episodeId}`} key={episode.episodeId}>
-          <Button variant="secondary">{episode.number}</Button>
-        </Link>
-      ))} */}
-    </div>
+        <Input
+          type="text"
+          placeholder="Search episode..."
+          className="bg-[#13131f] border-0"
+          onChange={handelEpisodeSearch}
+        />
+      </div>
+      {isEpisodesLoading ? (
+        <ScrollArea className="h-[calc(100dvh-300px)]">
+          <div className="grid grid-cols-5 gap-1.5 ">
+            {Array.from({ length: 100 }).map((_, i) => (
+              <Skeleton className="w-full h-10" key={i} />
+            ))}
+          </div>
+          <ScrollBar orientation="horizontal" className="w-[1px]" />
+        </ScrollArea>
+      ) : (
+        <ScrollArea className="h-[calc(100dvh-300px)]">
+          <div className="grid grid-cols-5 gap-1.5">
+            {episodes &&
+              episodes.episodes.map((ep) => (
+                <Button
+                  key={ep.episodeId}
+                  variant="outline"
+                  className={cn("w-full h-9 p-0", {
+                    "bg-pink-500 text-white hover:bg-pink-600":
+                      ep.episodeId === activeEpisode,
+                  })}
+                  onClick={() => router.push(`/watch/${ep.episodeId}`)}
+                >
+                  {ep.number}
+                </Button>
+              ))}
+          </div>
+        </ScrollArea>
+      )}
+    </aside>
   );
 }
