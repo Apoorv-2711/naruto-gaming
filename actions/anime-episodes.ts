@@ -2,7 +2,7 @@
 
 import { getAnimeEpisodes } from "@/server/narutogaming/scrappers/animeEpisodes";
 
-export const getSearchSuggestion = async (id?: string) => {
+export const getEpisodes = async (id?: string) => {
   if (!id) {
     return { error: true, message: "Anime id is required." };
   }

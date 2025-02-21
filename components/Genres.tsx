@@ -7,20 +7,20 @@ import { colors, hoverColors } from "@/lib/constants";
 import { ScrapedGenreAnime } from "@/types/scrapper/animeGenre";
 
 type GenresProps = {
-  genresData: ScrapedGenreAnime["genres"];
+  genresData?: ScrapedGenreAnime["genres"];
 };
 
 const Genres: React.FC<GenresProps> = ({ genresData }) => {
   const [show, setShow] = React.useState(false);
   const [data, setData] = React.useState<home["genres"]>(
-    genresData.slice(0, 24)
+    genresData!.slice(0, 24)
   );
 
   useEffect(() => {
     if (show) {
-      setData(genresData);
+      setData(genresData!);
     } else {
-      setData(genresData.slice(0, 24));
+      setData(genresData!.slice(0, 24));
     }
   }, [show]);
 
@@ -28,12 +28,12 @@ const Genres: React.FC<GenresProps> = ({ genresData }) => {
     return {
       id: idx + 1,
       genre: genre,
-      color: colors[genresData.indexOf(genre)]
-        ? colors[genresData.indexOf(genre)]
-        : colors[genresData.indexOf(genre) % 7],
-      hoverColors: hoverColors[genresData.indexOf(genre)]
-        ? hoverColors[genresData.indexOf(genre)]
-        : hoverColors[genresData.indexOf(genre) % 7],
+      color: colors[genresData!.indexOf(genre)]
+        ? colors[genresData!.indexOf(genre)]
+        : colors[genresData!.indexOf(genre) % 7],
+      hoverColors: hoverColors[genresData!.indexOf(genre)]
+        ? hoverColors[genresData!.indexOf(genre)]
+        : hoverColors[genresData!.indexOf(genre) % 7],
     };
   });
 

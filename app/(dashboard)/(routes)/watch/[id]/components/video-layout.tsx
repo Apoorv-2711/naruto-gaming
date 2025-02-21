@@ -8,6 +8,7 @@ import * as Menus from "./menus";
 import * as Sliders from "./sliders";
 import { TimeGroup } from "./time-group";
 import { Title } from "./title";
+import { SkipForward } from "lucide-react";
 
 export interface VideoLayoutProps {
   thumbnails?: string;
@@ -21,18 +22,20 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
         className={`${captionStyles.captions} media-preview:opacity-0 media-controls:bottom-[85px] media-captions:opacity-100 absolute inset-0 bottom-2 z-10 select-none break-words opacity-0 transition-[opacity,bottom] duration-300`}
       />
       <Controls.Root
-        className={`${styles.controls} media-controls:opacity-100 absolute inset-0 z-0 flex h-full w-full flex-col bg-gradient-to-t from-black/10 to-transparent opacity-0 transition-opacity`}
+        className={`${styles.controls} media-controls:opacity-100 absolute inset-0 z-0 flex h-full w-full flex-col bg-gradient-to-t from-black/70 to-transparent opacity-0 transition-opacity`}
       >
-        <div className="flex-1" />
+        <div className="flex-1"></div>
         <Controls.Group className="flex w-full items-center px-2">
           <Sliders.Time thumbnails={thumbnails} />
         </Controls.Group>
         <Controls.Group className="-mt-0.5 flex w-full items-center px-2 pb-2">
           <Buttons.Play tooltipPlacement="top start" />
+          <Buttons.SeekBackward tooltipPlacement="top" />
+          <Buttons.SeekForward tooltipPlacement="top" />
           <Buttons.Mute tooltipPlacement="top" />
           <Sliders.Volume />
           <TimeGroup />
-          <Title />
+          {/* <Title /> */}
           <div className="flex-1" />
           <Buttons.Caption tooltipPlacement="top" />
           <Menus.Settings placement="top end" tooltipPlacement="top" />
@@ -47,11 +50,11 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
 function Gestures() {
   return (
     <>
-      <Gesture
+      {/* <Gesture
         className="absolute inset-0 z-0 block h-full w-full"
         event="pointerup"
         action="toggle:paused"
-      />
+      /> */}
       <Gesture
         className="absolute inset-0 z-0 block h-full w-full"
         event="dblpointerup"

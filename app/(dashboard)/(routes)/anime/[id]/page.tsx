@@ -15,7 +15,6 @@ const anime = async (props: Props) => {
   const data = await queryClient.fetchQuery({
     queryKey: ["animeAboutInfo", id],
     queryFn: () => getAnimeAboutInfo(id),
-    staleTime: 0,
   });
 
   console.log(data.anime);
