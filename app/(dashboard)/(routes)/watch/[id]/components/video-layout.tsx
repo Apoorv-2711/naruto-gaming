@@ -7,8 +7,6 @@ import * as Buttons from "./buttons";
 import * as Menus from "./menus";
 import * as Sliders from "./sliders";
 import { TimeGroup } from "./time-group";
-import { Title } from "./title";
-import { SkipForward } from "lucide-react";
 
 export interface VideoLayoutProps {
   thumbnails?: string;
@@ -24,14 +22,22 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
       <Controls.Root
         className={`${styles.controls} media-controls:opacity-100 absolute inset-0 z-0 flex h-full w-full flex-col bg-gradient-to-t from-black/70 to-transparent opacity-0 transition-opacity`}
       >
-        <div className="flex-1"></div>
+        <div className="flex-1" />
         <Controls.Group className="flex w-full items-center px-2">
           <Sliders.Time thumbnails={thumbnails} />
         </Controls.Group>
         <Controls.Group className="-mt-0.5 flex w-full items-center px-2 pb-2">
-          <Buttons.Play tooltipPlacement="top start" />
-          <Buttons.SeekBackward tooltipPlacement="top" />
-          <Buttons.SeekForward tooltipPlacement="top" />
+          <Buttons.Play />
+          <div className="absolute z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+            <Buttons.Play tooltipPlacement="top start" />
+          </div>
+          <div className="absolute z-10 top-1/2 left-1/2 transform translate-x-10 -translate-y-1/2">
+            <Buttons.SeekForward tooltipPlacement="top" />
+          </div>
+          <div className="absolute z-10 top-1/2 right-1/2 transform -translate-x-10 -translate-y-1/2">
+            <Buttons.SeekBackward tooltipPlacement="top" />
+          </div>
+          {/* <Buttons.SkipIntro data={data} /> */}
           <Buttons.Mute tooltipPlacement="top" />
           <Sliders.Volume />
           <TimeGroup />

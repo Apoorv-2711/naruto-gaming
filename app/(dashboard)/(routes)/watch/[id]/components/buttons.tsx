@@ -28,7 +28,7 @@ import {
 } from "@vidstack/react/icons";
 
 export interface MediaButtonProps {
-  tooltipPlacement: TooltipPlacement;
+  tooltipPlacement?: TooltipPlacement;
 }
 
 export const buttonClass =
@@ -50,11 +50,30 @@ export function Play({ tooltipPlacement }: MediaButtonProps) {
           )}
         </PlayButton>
       </Tooltip.Trigger>
-      <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
+      {/* <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
         {isPaused ? "Play" : "Pause"}
-      </Tooltip.Content>
+      </Tooltip.Content> */}
     </Tooltip.Root>
   );
+}
+
+export function SkipIntro(data: any) {
+  const currentTime = useMediaState("currentTime");
+  // console.log(currentTime);
+  if (!data?.data?.intro?.start || !data?.data?.intro?.end) {
+    return null;
+  }
+  if (
+    currentTime > data?.data?.intro?.start &&
+    currentTime < data?.data?.intro.end
+  ) {
+    return (
+      <SeekButton className={buttonClass} seconds={30}>
+        <SeekForwardIcon className="w-8 h-8" />
+      </SeekButton>
+    );
+  }
+  return null;
 }
 
 export function SeekForward({ tooltipPlacement }: MediaButtonProps) {
@@ -66,7 +85,7 @@ export function SeekForward({ tooltipPlacement }: MediaButtonProps) {
         </SeekButton>
       </Tooltip.Trigger>
       <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
-        Seek
+        +10s
       </Tooltip.Content>
     </Tooltip.Root>
   );
@@ -81,7 +100,7 @@ export function SeekBackward({ tooltipPlacement }: MediaButtonProps) {
         </SeekButton>
       </Tooltip.Trigger>
       <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
-        Seek
+        -10s
       </Tooltip.Content>
     </Tooltip.Root>
   );
