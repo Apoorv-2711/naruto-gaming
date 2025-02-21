@@ -1,8 +1,4 @@
-import { getAnimeEpisodes } from "@/server/narutogaming/scrappers/animeEpisodes";
 import { QueryClient } from "@tanstack/react-query";
-import VideoPlayer from "./components/video-section";
-import { getEpisodeServers } from "@/server/narutogaming/scrappers/episodeServers";
-import Episodes from "./components/episodes";
 import { getAnimeAboutInfo } from "@/server/narutogaming/scrappers/animeAboutInfo";
 import Breadcrumb from "@/components/Breadcrumb";
 import HeroSection from "./components/hero-section";
