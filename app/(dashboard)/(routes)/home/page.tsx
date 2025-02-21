@@ -1,3 +1,4 @@
+import { getHomeData } from "@/actions/home-data";
 import CarouselItems from "@/components/CarouselItems";
 import CommentSection from "@/components/CommentSection";
 import RecentSection from "@/components/RecentSection";
@@ -29,12 +30,12 @@ const home = async () => {
   const queryClient = new QueryClient();
   const data = await queryClient.fetchQuery({
     queryKey: ["homePage"],
-    queryFn: () => getHomePage(),
+    queryFn: () => getHomeData(),
     staleTime: 0,
   });
-  const carouselData = data.spotlightAnimes;
-  const trendingData = data.trendingAnimes;
-  const topAiringAnimes = data.topAiringAnimes;
+  const carouselData = data.data && data.data.spotlightAnimes;
+  const trendingData = data.data && data.data.trendingAnimes;
+  const topAiringAnimes = data.data && data.data.topAiringAnimes;
 
   return (
     <div className="h-full">

@@ -5,6 +5,7 @@ import EstimateSchedule from "./EstimateSchedule";
 import { currentDate, generateDateList } from "@/util/generateDate";
 import { QueryClient } from "@tanstack/react-query";
 import { getHomePage } from "@/server/narutogaming/scrappers/homepage";
+import { getHomeData } from "@/actions/home-data";
 
 const LeftSide = async () => {
   const dateList = generateDateList();
@@ -15,12 +16,12 @@ const LeftSide = async () => {
   const queryClient = new QueryClient();
   const data = await queryClient.fetchQuery({
     queryKey: ["homePage"],
-    queryFn: () => getHomePage(),
+    queryFn: () => getHomeData(),
   });
   // const estimateScheduleData = await estimateSchedule.json();
-  const latestEpisodeData = data.latestEpisodeAnimes;
-  const newOnNarutoWatchData = data.latestEpisodeAnimes;
-  const topUpcomingData = data.topUpcomingAnimes;
+  const latestEpisodeData = data.data && data.data.latestEpisodeAnimes;
+  const newOnNarutoWatchData = data.data && data.data.latestEpisodeAnimes;
+  const topUpcomingData = data.data && data.data.topUpcomingAnimes;
 
   return (
     <div className="xl:w-3/4 w-full px-4">

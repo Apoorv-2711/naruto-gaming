@@ -8,7 +8,7 @@ import { ScrapedHomePage } from "@/types/scrapper/homePage";
 import Link from "next/link";
 
 type TopUpcomingProps = {
-  topUpcomingData: ScrapedHomePage["topUpcomingAnimes"];
+  topUpcomingData?: ScrapedHomePage["topUpcomingAnimes"];
 };
 
 const TopUpcoming: FC<TopUpcomingProps> = ({ topUpcomingData }) => {
@@ -22,7 +22,7 @@ const TopUpcoming: FC<TopUpcomingProps> = ({ topUpcomingData }) => {
         </div>
       </div>
       <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-x-3 ">
-        {topUpcomingData.map((data) => (
+        {topUpcomingData?.map((data) => (
           <div
             className="group mb-5 w-full space-y-3 after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:shadow-highlight"
             key={data.id}
