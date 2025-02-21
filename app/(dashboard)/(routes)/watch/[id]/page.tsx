@@ -24,7 +24,7 @@ export default async function page({ params, searchParams }: Props) {
   });
 
   return (
-    <div className="sm:px-6 text-white pt-[56px] min-h-[calc(100dvh-56px)]">
+    <div className="sm:px-6 text-white sm:pt-[70px] pt-[56px] min-h-[calc(100dvh-56px)]">
       {/* Breadcrumb */}
       <Breadcrumb aboutData={animeAboutData.anime} />
 
