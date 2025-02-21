@@ -155,7 +155,7 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
         >
           <Loader2 className="text-white size-10 animate-spin" />
         </div>
-        {(player?.current?.currentTime || 0) >
+        {/* {(player?.current?.currentTime || 0) >
           (data?.data?.intro?.start || 0) &&
           (player.current?.currentTime || 0) < (data?.data?.intro.end || 0) && (
             <SeekButton asChild seconds={data?.data?.intro.end}>
@@ -163,7 +163,7 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
                 Skip Intro
               </Button>
             </SeekButton>
-          )}
+          )} */}
 
         <VideoLayout
           thumbnails={
