@@ -28,13 +28,13 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
         </Controls.Group>
         <Controls.Group className="-mt-0.5 flex w-full items-center px-2 pb-2">
           <Buttons.Play />
-          <div className="absolute z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+          <div className="absolute z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-10">
             <Buttons.Play tooltipPlacement="top start" />
           </div>
-          <div className="absolute z-10 top-1/2 left-1/2 transform translate-x-10 -translate-y-1/2">
+          <div className="absolute z-10 top-1/2 left-1/2 transform translate-x-10 -translate-y-10">
             <Buttons.SeekForward tooltipPlacement="top" />
           </div>
-          <div className="absolute z-10 top-1/2 right-1/2 transform -translate-x-10 -translate-y-1/2">
+          <div className="absolute z-10 top-1/2 right-1/2 transform -translate-x-10 -translate-y-10">
             <Buttons.SeekBackward tooltipPlacement="top" />
           </div>
           {/* <Buttons.SkipIntro data={data} /> */}
