@@ -24,7 +24,7 @@ export default function Breadcrumb({ aboutData }: Props) {
     //     Watching {aboutData.info.name}
     //   </span>
     // </nav>
-    <nav className="p-4 flex items-center gap-2 text-sm text-gray-400 bg-[#13131f]">
+    <nav className="p-4 flex items-center gap-2 text-sm text-gray-400 bg-[#212135]">
       <Link href="/" className="hover:text-white flex items-center gap-1">
         <HomeIcon className="w-4 h-4" />
         Home
@@ -35,7 +35,7 @@ export default function Breadcrumb({ aboutData }: Props) {
         {aboutData.info.stats.type}
       </Link>
       <ChevronRight className="w-4 h-4" />
-      <span className="text-gray-500">Watching {aboutData.info.name}</span>
+      <span className="text-gray-500 truncate">Watching {aboutData.info.name}</span>
     </nav>
   );
 }

@@ -12,7 +12,7 @@ import Link from "next/link";
 import { TrendingAnime } from "@/types/anime";
 
 type TrendingProps = {
-  trendingData: TrendingAnime[];
+  trendingData?: TrendingAnime[];
 };
 
 const Trending: FC<TrendingProps> = ({ trendingData }) => {
@@ -24,7 +24,7 @@ const Trending: FC<TrendingProps> = ({ trendingData }) => {
       <div className="flex overflow-x-auto p-6 sm:pr-14 items-center justify-center ">
         <Carousel className="w-full">
           <CarouselContent className="sm:space-x-4">
-            {trendingData.map((item, idx) => {
+            {trendingData?.map((item, idx) => {
               return (
                 <CarouselItem
                   key={idx + "__VK__APOORV__NG"}

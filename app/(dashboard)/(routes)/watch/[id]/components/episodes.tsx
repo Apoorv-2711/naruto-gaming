@@ -28,7 +28,7 @@ export default function Episodes({
   };
 
   return (
-    <aside className="w-full md:w-[280px] xl:w-[320px] order-2 md:order-1">
+    <aside className="w-full xl:w-[320px] order-2 xl:order-1 px-4 sm:px-0">
       <div className="mb-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">List of episodes:</h3>
@@ -50,8 +50,8 @@ export default function Episodes({
           <ScrollBar orientation="horizontal" className="w-[1px]" />
         </ScrollArea>
       ) : (
-        <ScrollArea className="h-[calc(100dvh-300px)]">
-          <div className="grid grid-cols-5 gap-1.5">
+        <ScrollArea className="h-full">
+          <div className="grid grid-cols-5 gap-1.5 max-h-[calc(100dvh-300px)]">
             {episodes &&
               episodes.episodes.map((ep) => (
                 <Button
