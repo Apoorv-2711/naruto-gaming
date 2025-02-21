@@ -224,57 +224,6 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
           </div>
         </div>
       </Card>
-      {/* Video Options */}
-      {/* <div className="bg-[#13131f] p-4 rounded-lg space-y-6">
-        
-
-        <div className="space-y-3">
-          <div className="flex items-center gap-4 text-sm">
-            <span className="text-pink-500">You are watching</span>
-            <span>Episode 1</span>
-            <span className="text-gray-400">
-              If current server doesn't work please try other servers beside.
-            </span>
-          </div>
-
-          <div className="grid gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="bg-pink-500 text-white">
-                  SUB:
-                </Badge>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  className="bg-pink-500 hover:bg-pink-600"
-                >
-                  HD-1
-                </Button>
-                <Button variant="outline" className="bg-transparent">
-                  HD-2
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="bg-transparent">
-                  DUB:
-                </Badge>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" className="bg-transparent">
-                  HD-1
-                </Button>
-                <Button variant="outline" className="bg-transparent">
-                  HD-2
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div> */}
     </>
   );
 };
