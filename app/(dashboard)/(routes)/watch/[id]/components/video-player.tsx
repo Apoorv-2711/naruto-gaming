@@ -76,8 +76,6 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
   useEffect(() => {
     // Subscribe to state updates.
     return player.current!.subscribe(({ paused, viewType, playing }) => {
-      console.log("paused", "->", paused);
-      console.log("playing", "->", playing);
       // Give a logic to show buffering indicator.
 
       if (!paused && !playing) {
@@ -100,11 +98,8 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
     detail: MediaCanPlayDetail,
     nativeEvent: MediaCanPlayEvent
   ) {
-    console.log("can play", "->", detail);
+    // console.log("can play", "->", detail);
   }
-  const currentTime = useMediaState("currentTime");
-
-  console.log("data", data);
 
   return (
     <>
