@@ -7,7 +7,9 @@ import {
   MediaPlayer,
   MediaProvider,
   Poster,
+  SeekButton,
   Track,
+  useMediaState,
   type MediaCanPlayDetail,
   type MediaCanPlayEvent,
   type MediaPlayerInstance,
@@ -48,7 +50,7 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
     ],
     queryFn: async () =>
       await getAnimeStreamingLink(episodeServer!.episodeId, server, category),
-    staleTime: 0,
+    staleTime: Infinity,
   });
 
   let player = useRef<MediaPlayerInstance>(null);
@@ -100,6 +102,9 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
   ) {
     console.log("can play", "->", detail);
   }
+  const currentTime = useMediaState("currentTime");
+
+  console.log("data", data);
 
   return (
     <>
@@ -155,6 +160,16 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
         >
           <Loader2 className="text-white size-10 animate-spin" />
         </div>
+        {(player?.current?.currentTime || 0) >
+          (data?.data?.intro?.start || 0) &&
+          (player.current?.currentTime || 0) < (data?.data?.intro.end || 0) && (
+            <SeekButton asChild seconds={data?.data?.intro.end}>
+              <Button className="absolute bottom-16 right-0 transform -translate-x-1/2 -translate-y-1/2 z-50">
+                Skip Intro
+              </Button>
+            </SeekButton>
+          )}
+
         <VideoLayout
           thumbnails={
             (data?.data?.tracks &&

@@ -11,7 +11,6 @@ type Props = {
 };
 
 export default function AnimeInfo({ aboutData }: Props) {
-  console.log("aboutData", aboutData);
   return (
     <aside className="w-full xl:w-[320px] order-3 px-4 sm:px-0">
       <Card className="bg-[#13131f] p-4">
