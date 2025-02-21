@@ -23,7 +23,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { SpotlightAnime } from "@/types/anime";
 
 type Props = {
-  carouselData: SpotlightAnime[];
+  carouselData?: SpotlightAnime[];
 };
 
 export default function CarouselItems({ carouselData }: Props) {
@@ -42,7 +42,7 @@ export default function CarouselItems({ carouselData }: Props) {
         }}
       >
         <CarouselContent className="">
-          {carouselData.map((item, idx) => {
+          {carouselData?.map((item, idx) => {
             return (
               <CarouselItem key={idx + "__VK__APOORV__NG"}>
                 <div

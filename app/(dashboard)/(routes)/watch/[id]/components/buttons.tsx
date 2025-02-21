@@ -5,6 +5,7 @@ import {
   MuteButton,
   PIPButton,
   PlayButton,
+  SeekButton,
   Tooltip,
   useMediaState,
   type TooltipPlacement,
@@ -19,6 +20,9 @@ import {
   PictureInPictureExitIcon,
   PictureInPictureIcon,
   PlayIcon,
+  SeekBackward10Icon,
+  SeekForward10Icon,
+  SeekForwardIcon,
   VolumeHighIcon,
   VolumeLowIcon,
 } from "@vidstack/react/icons";
@@ -48,6 +52,36 @@ export function Play({ tooltipPlacement }: MediaButtonProps) {
       </Tooltip.Trigger>
       <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
         {isPaused ? "Play" : "Pause"}
+      </Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
+export function SeekForward({ tooltipPlacement }: MediaButtonProps) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>
+        <SeekButton className={buttonClass} seconds={10}>
+          <SeekForward10Icon className="w-8 h-8" />
+        </SeekButton>
+      </Tooltip.Trigger>
+      <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
+        Seek
+      </Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
+export function SeekBackward({ tooltipPlacement }: MediaButtonProps) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger asChild>
+        <SeekButton className={buttonClass} seconds={-10}>
+          <SeekBackward10Icon className="w-8 h-8" />
+        </SeekButton>
+      </Tooltip.Trigger>
+      <Tooltip.Content className={tooltipClass} placement={tooltipPlacement}>
+        Seek
       </Tooltip.Content>
     </Tooltip.Root>
   );

@@ -2,7 +2,7 @@
 
 import { AnimeEpisodeServers } from "@/types/types";
 
-export const getAnimeServers = async (
+export const getAnimeStreamingLink = async (
   animeEpisodeId: string,
   server: string,
   category: string

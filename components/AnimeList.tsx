@@ -14,7 +14,7 @@ import Balancer from "react-wrap-balancer";
 import { ScrapedHomePage } from "@/types/scrapper/homePage";
 
 type AnimeListPorps = {
-  data: ScrapedHomePage["topAiringAnimes"];
+  data?: ScrapedHomePage["topAiringAnimes"];
   header: string;
   className?: string;
 };
@@ -24,7 +24,7 @@ const AnimeList: React.FC<AnimeListPorps> = ({ data, header, className }) => {
     <div className={` text-white p-4 rounded-md ${className}`}>
       <h2 className="text-xl font-bold mb-4 text-[#f97316]">{header}</h2>
       <div className="space-y-4">
-        {data.map((item, idx) => (
+        {data?.map((item, idx) => (
           <Fragment key={idx + "__VK__AJ__NG"}>
             <div className="flex flex-row justify-start space-x-3">
               <HoverCard openDelay={0} closeDelay={0}>

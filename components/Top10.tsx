@@ -9,7 +9,7 @@ import { ScrapedHomePage } from "@/types/scrapper/homePage";
 import Link from "next/link";
 
 type Top10Props = {
-  top10Data: ScrapedHomePage["top10Animes"];
+  top10Data?: ScrapedHomePage["top10Animes"];
 };
 
 const Top10: FC<Top10Props> = ({ top10Data }) => {
@@ -17,7 +17,7 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
     | ScrapedHomePage["top10Animes"]["today"]
     | ScrapedHomePage["top10Animes"]["week"]
     | ScrapedHomePage["top10Animes"]["month"]
-  >(top10Data.today);
+  >(top10Data!.today);
 
   const [active, setActive] = useState<"today" | "week" | "month">("today");
 
@@ -33,7 +33,7 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
                 : "bg-[#252424]"
             }`}
             onClick={() => {
-              setData(top10Data.today);
+              setData(top10Data!.today);
               setActive("today");
             }}
             variant={"default"}
@@ -47,7 +47,7 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
                 : "bg-[#252424]"
             }`}
             onClick={() => {
-              setData(top10Data.week);
+              setData(top10Data!.week);
               setActive("week");
             }}
             variant={"default"}
@@ -61,7 +61,7 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
                 : "bg-[#252424]"
             }`}
             onClick={() => {
-              setData(top10Data.month);
+              setData(top10Data!.month);
               setActive("month");
             }}
             variant={"default"}
