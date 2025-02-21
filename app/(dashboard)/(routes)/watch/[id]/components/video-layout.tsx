@@ -50,11 +50,11 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
 function Gestures() {
   return (
     <>
-      {/* <Gesture
+      <Gesture
         className="absolute inset-0 z-0 block h-full w-full"
         event="pointerup"
-        action="toggle:paused"
-      /> */}
+        action="toggle:controls"
+      />
       <Gesture
         className="absolute inset-0 z-0 block h-full w-full"
         event="dblpointerup"
