@@ -26,7 +26,7 @@ export default async function page({ params, searchParams }: Props) {
   return (
     <div className="sm:px-6 text-white sm:pt-[70px] pt-[56px] min-h-[calc(100dvh-56px)]">
       {/* Breadcrumb */}
-      <Breadcrumb aboutData={animeAboutData.anime} />
+      <Breadcrumb aboutData={animeAboutData.anime} isWatching />
 
       <div className="flex flex-col xl:flex-row gap-4 sm:p-4 py-4 bg-[#13131f]">
         <HeroSection

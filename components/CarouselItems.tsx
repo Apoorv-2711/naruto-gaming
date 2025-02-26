@@ -126,7 +126,7 @@ export default function CarouselItems({ carouselData }: Props) {
                         <Link href={`watch/${item.id}`}>
                           <Button
                             variant="default"
-                            className="flex justify-center items-center gap-x-1 bg-[#f97316] hover:bg-[#f94f31] transition-colors duration-300 ease-out"
+                            className="flex justify-center items-center gap-x-1 bg-[#f97316] hover:bg-[#f94f31] text-white transition-colors duration-300 ease-out"
                           >
                             <PlayCircleIcon size={15} />
                             <span>Watch Now</span>
@@ -152,12 +152,12 @@ export default function CarouselItems({ carouselData }: Props) {
         <div className="sm:block hidden">
           <CarouselNext
             className={
-              "absolute right-5 top-[400px] transform -translate-y-1/2 rounded-lg bg-white/70 hover:bg-white/80 transition-colors duration-300 ease-out"
+              "absolute right-5 top-[400px] transform -translate-y-1/2 rounded-lg bg-white/50  hover:bg-white/60 transition-colors duration-300 ease-out"
             }
           />
           <CarouselPrevious
             className={
-              "absolute right-5 top-[440px]  transform -translate-y-1/2  rounded-lg bg-white/70 hover:bg-white/80 transition-colors duration-300 ease-out -left-100"
+              "absolute right-5 top-[440px]  transform -translate-y-1/2  rounded-lg bg-white/50 hover:bg-white/60 transition-colors duration-300 ease-out -left-100"
             }
           />
         </div>

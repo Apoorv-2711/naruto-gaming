@@ -1,6 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
+import { Mic, PlayCircleIcon, Subtitles } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 type Props = {
@@ -8,73 +10,111 @@ type Props = {
 };
 
 export default function Info({ animeData }: Props) {
-  // console.log(animeData.anime);
+  console.log(animeData.anime);
   return (
-    <div className=" text-white">
-      <div className="flex mx-auto px-4 sm:px-6 lg:px-32 pt-40">
-        <div className="flex-none">
-          <img
-            alt="Rurouni Kenshin: Meiji Kenkaku Romantan (2023)"
-            className="w-[200px] h-[300px] rounded-lg shadow-lg"
-            height="300"
-            src={animeData.anime.info.poster ? animeData.anime.info.poster : ""}
-            style={{
-              aspectRatio: "200/300",
-              objectFit: "cover",
-            }}
-            width="200"
-          />
-        </div>
-        <div className="flex-grow ml-8">
-          <h1 className="text-4xl font-bold mb-2">
-            {animeData.anime.info.name}
-          </h1>
-          <div className="flex items-center space-x-2 my-4">
-            <Badge variant="secondary">PG-13</Badge>
-            <Badge variant="default">HD</Badge>
-            <Badge variant="default">24</Badge>
-            <Badge variant="default">11</Badge>
-            <div className="text-gray-400">TV</div>
-            <div className="text-gray-400">22m</div>
-          </div>
-          <div className="flex space-x-4 my-4">
-            <Link href={`/watch/${animeData.anime.info.id}`}>
-              <Button variant="default">Watch now</Button>
-            </Link>
-            <Button variant="secondary">Add to List</Button>
-          </div>
-          <p className="text-gray-400 leading-loose">
-            {animeData.anime.info.description}
-          </p>
-        </div>
-        <div className="flex-none w-[350px] ml-8">
-          <div className="text-gray-400">
-            Japanese: るろうに剣心 -明治剣客浪漫譚-
-          </div>
-          <div className="my-4">
-            <div className="text-gray-400">
-              Aired: Jul 7, 2023 to Dec 15, 2023
-            </div>
-            <div className="text-gray-400">Premiered: Summer 2023</div>
-            <div className="text-gray-400">Duration: 22m</div>
-            <div className="text-gray-400">Status: Finished Airing</div>
-            <div className="text-gray-400">MAL Score: 7.9</div>
-          </div>
-          <div className="my-4">
-            <div className="text-gray-400">Genres:</div>
-            <div className="flex flex-wrap space-x-2">
-              <Badge variant="default">Action</Badge>
-              <Badge variant="default">Historical</Badge>
-              <Badge variant="default">Martial Arts</Badge>
-              <Badge variant="default">Romance</Badge>
-              <Badge variant="default">Shounen</Badge>
+    <div className="bg-[#13131f] text-white">
+      <div className="mx-auto px-4 sm:px-6 lg:px-16 xl:px-20 sm:py-16 py-8">
+        <div className="grid gap-8 grid-cols-6">
+          {/* Left Column - Cover Image */}
+          <div className="space-y-4 xl:col-span-1 md:col-span-2 col-span-full">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
+              <Image
+                src={
+                  animeData.anime.info.poster ? animeData.anime.info.poster : ""
+                }
+                alt="One Piece Cover"
+                fill
+                className="object-cover"
+                priority
+              />
             </div>
           </div>
-          <div className="my-4">
-            <div className="text-gray-400">Studios: LIDENFILMS</div>
-            <div className="text-gray-400">
-              Producers: Aniplex, Shueisha, Dentsu, Fuji TV
+
+          {/* Middle Column - Main Content */}
+          <div className="space-y-6 md:col-span-4 col-span-full">
+            <h1 className="text-4xl font-bold">{animeData.anime.info.name}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge variant="secondary">
+                {animeData.anime.info.stats.rating}
+              </Badge>
+              <Badge variant="secondary">
+                {animeData.anime.info.stats.quality}
+              </Badge>
+              <div className="flex flex-row gap-x-[1px]">
+                <Badge
+                  variant="secondary"
+                  className="flex flex-row rounded-r-none"
+                >
+                  <Subtitles size={15} className="mr-1" />
+                  <span>{animeData.anime.info.stats.episodes.sub}</span>
+                </Badge>
+                {animeData.anime.info.stats.episodes.dub && (
+                  <Badge
+                    variant="secondary"
+                    className="flex flex-row rounded-none"
+                  >
+                    <Mic size={15} className="mr-1" />
+                    <span>{animeData.anime.info.stats.episodes.dub}</span>
+                  </Badge>
+                )}
+              </div>
+              <span className="text-sm text-zinc-400">
+                • {animeData.anime.info.stats.type} •{" "}
+                {animeData.anime.info.stats.duration}
+              </span>
             </div>
+            <div className="flex flex-wrap gap-4">
+              <Link href={`/watch/${animeData.anime.info.id}`}>
+                <Button
+                  variant="default"
+                  className="flex justify-center items-center gap-x-1 bg-[#f97316] hover:bg-[#f94f31] text-white transition-colors duration-300 ease-out"
+                >
+                  <PlayCircleIcon size={15} />
+                  <span>Watch Now</span>
+                </Button>
+              </Link>
+              <Button variant="outline">Add to List</Button>
+            </div>
+            <p className="text-zinc-300">
+              <span>
+                {animeData.anime.info.description?.substring(0, 300)}...
+              </span>
+              <Button
+                variant={"link"}
+                className="ml-2 text-[#f97316] hover:underline"
+              >
+                + More
+              </Button>
+            </p>
+            <div className="text-sm text-zinc-300">
+              <p>
+                Naruto Gaming is the best site to watch{" "}
+                <span className="font-semibold">
+                  {animeData.anime.info.name}
+                </span>{" "}
+                online, in HD quality. You can also find{" "}
+                <span className="font-semibold">
+                  {animeData.anime.moreInfo.studios}
+                </span>{" "}
+                anime on HiAnime website.
+              </p>
+            </div>{" "}
+          </div>
+
+          {/* Right Column - Details */}
+          <div className="space-y-4 text-sm col-span-full xl:col-span-1 bg-[#1e1e30] xl:bg-transparent p-4 xl:p-0 rounded-md">
+            {/* {map this key value pair to the div below} */}
+            {Object.entries(animeData.anime.moreInfo).map(([key, value]) => (
+              <div key={key}>
+                <span className="text-zinc-400 capitalize">{key}:</span>
+                <span className="ml-2">
+                  {
+                    // value is an array of strings so we need to join them with a comma and space in between each string value
+                    Array.isArray(value) ? value.join(", ") : value
+                  }
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

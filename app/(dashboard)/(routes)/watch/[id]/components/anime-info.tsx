@@ -47,7 +47,7 @@ export default function AnimeInfo({ aboutData }: Props) {
         </div>
 
         <p className="text-sm text-gray-400 mb-6">
-          {aboutData.anime.info.description}
+          {aboutData.anime.info.description?.substring(0, 100)}...
           <Button variant="link" className="px-1 text-pink-500 h-auto p-0">
             + More
           </Button>

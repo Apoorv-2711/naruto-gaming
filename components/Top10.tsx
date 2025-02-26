@@ -29,8 +29,8 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
           <Button
             className={`rounded-r-none hover:bg-[#252424] hover:text-[#f97316] ${
               active === "today"
-                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-black text-black"
-                : "bg-[#252424]"
+                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-white text-white"
+                : "bg-[#252424] text-gray-400"
             }`}
             onClick={() => {
               setData(top10Data!.today);
@@ -43,8 +43,8 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
           <Button
             className={`rounded-l-none rounded-r-none hover:bg-[#252424] hover:text-[#f97316] ${
               active === "week"
-                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-black text-black"
-                : "bg-[#252424]"
+                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-white text-white"
+                : "bg-[#252424] text-gray-400"
             }`}
             onClick={() => {
               setData(top10Data!.week);
@@ -57,8 +57,8 @@ const Top10: FC<Top10Props> = ({ top10Data }) => {
           <Button
             className={`rounded-l-none hover:bg-[#252424] hover:text-[#f97316] ${
               active === "month"
-                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-black text-black"
-                : "bg-[#252424]"
+                ? "bg-[#f97316] hover:bg-[#f97316] hover:text-white text-white"
+                : "bg-[#252424] text-gray-400"
             }`}
             onClick={() => {
               setData(top10Data!.month);
