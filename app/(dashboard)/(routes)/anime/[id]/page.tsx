@@ -1,3 +1,4 @@
+import Breadcrumb from "@/components/Breadcrumb";
 import Info from "@/components/Info";
 import { getAnimeAboutInfo } from "@/server/narutogaming/scrappers/animeAboutInfo";
 import { QueryClient } from "@tanstack/react-query";
@@ -17,10 +18,12 @@ const anime = async (props: Props) => {
     queryFn: () => getAnimeAboutInfo(id),
   });
 
-  console.log(data.anime);
+  // console.log(data.anime);
 
   return (
-    <div>
+    <div className="sm:px-6 text-white sm:pt-[70px] pt-[56px] min-h-[calc(100dvh-56px)]">
+      {/* Breadcrumb */}
+      <Breadcrumb aboutData={data.anime} />
       <Info animeData={data} />
     </div>
   );

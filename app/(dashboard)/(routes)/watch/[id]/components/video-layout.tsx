@@ -31,12 +31,12 @@ export function VideoLayout({ thumbnails }: VideoLayoutProps) {
           <div className="absolute z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-10">
             <Buttons.Play tooltipPlacement="top start" />
           </div>
-          <div className="absolute z-10 top-1/2 left-1/2 transform translate-x-10 -translate-y-10">
+          {/* <div className="absolute z-10 top-1/2 left-1/2 transform translate-x-10 -translate-y-10">
             <Buttons.SeekForward tooltipPlacement="top" />
           </div>
           <div className="absolute z-10 top-1/2 right-1/2 transform -translate-x-10 -translate-y-10">
             <Buttons.SeekBackward tooltipPlacement="top" />
-          </div>
+          </div> */}
           {/* <Buttons.SkipIntro data={data} /> */}
           <Buttons.Mute tooltipPlacement="top" />
           <Sliders.Volume />

@@ -50,7 +50,7 @@ export default function Episodes({
           <ScrollBar orientation="horizontal" className="w-[1px]" />
         </ScrollArea>
       ) : (
-        <ScrollArea className="h-full">
+        <ScrollArea className="">
           <div className="grid grid-cols-5 gap-1.5 max-h-[calc(100dvh-300px)]">
             {episodes &&
               episodes.episodes.map((ep) => (
