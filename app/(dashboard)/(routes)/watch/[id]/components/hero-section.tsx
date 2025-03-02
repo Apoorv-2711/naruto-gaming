@@ -13,7 +13,7 @@ type Props = {
   searchParams: {
     ep: string;
   };
-  aboutData: ScrapedAnimeAboutInfo;
+  aboutData?: ScrapedAnimeAboutInfo;
 };
 
 export default function HeroSection({ id, searchParams, aboutData }: Props) {

@@ -7,7 +7,7 @@ import Image from "next/image";
 import React from "react";
 
 type Props = {
-  aboutData: ScrapedAnimeAboutInfo;
+  aboutData?: ScrapedAnimeAboutInfo;
 };
 
 export default function AnimeInfo({ aboutData }: Props) {
@@ -16,38 +16,40 @@ export default function AnimeInfo({ aboutData }: Props) {
       <Card className="bg-[#13131f] p-4">
         <div className="aspect-[3/4] relative mb-4">
           <Image
-            src={aboutData.anime.info.poster || ""}
-            alt={aboutData.anime.info.name || ""}
+            src={aboutData?.anime.info.poster || ""}
+            alt={aboutData?.anime.info.name || ""}
             fill
             className="object-cover rounded-lg"
           />
         </div>
 
-        <h1 className="text-2xl font-bold mb-2">{aboutData.anime.info.name}</h1>
+        <h1 className="text-2xl font-bold mb-2">
+          {aboutData?.anime.info.name}
+        </h1>
 
         <div className="flex flex-wrap gap-2 mb-4">
           <Badge variant="outline" className="bg-transparent">
-            {aboutData.anime.info.stats.rating}
+            {aboutData?.anime.info.stats.rating}
           </Badge>
           <Badge variant="secondary" className="bg-pink-500">
-            {aboutData.anime.info.stats.quality}
+            {aboutData?.anime.info.stats.quality}
           </Badge>
           <Badge variant="outline" className="bg-green-600 text-white">
-            {aboutData.anime.info.stats.episodes.sub}
+            {aboutData?.anime.info.stats.episodes.sub}
           </Badge>
           <Badge variant="outline" className="bg-transparent">
-            {aboutData.anime.info.stats.episodes.dub}
+            {aboutData?.anime.info.stats.episodes.dub}
           </Badge>
           <Badge variant="outline" className="bg-transparent">
-            {aboutData.anime.info.stats.type}
+            {aboutData?.anime.info.stats.type}
           </Badge>
           <Badge variant="outline" className="bg-transparent">
-            {aboutData.anime.info.stats.duration}
+            {aboutData?.anime.info.stats.duration}
           </Badge>
         </div>
 
         <p className="text-sm text-gray-400 mb-6">
-          {aboutData.anime.info.description?.substring(0, 100)}...
+          {aboutData?.anime.info.description?.substring(0, 100)}...
           <Button variant="link" className="px-1 text-pink-500 h-auto p-0">
             + More
           </Button>

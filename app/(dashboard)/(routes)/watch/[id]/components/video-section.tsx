@@ -5,7 +5,7 @@ import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
 
 type Props = {
   episodeServer?: ScrapedEpisodeServers;
-  aboutData: ScrapedAnimeAboutInfo;
+  aboutData?: ScrapedAnimeAboutInfo;
   isEpisodeServerLoading: boolean;
   isEpisodeServerError: boolean;
 };
