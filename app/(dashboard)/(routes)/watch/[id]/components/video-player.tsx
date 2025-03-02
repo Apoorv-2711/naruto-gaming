@@ -28,7 +28,7 @@ import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
 
 type Props = {
   episodeServer?: ScrapedEpisodeServers;
-  aboutData: ScrapedAnimeAboutInfo;
+  aboutData?: ScrapedAnimeAboutInfo;
 };
 
 const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
@@ -124,7 +124,7 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
         <MediaProvider>
           <Poster
             className="absolute inset-0 block h-full w-full rounded-md opacity-0 transition-opacity data-[visible]:opacity-100 object-contain"
-            src={aboutData.anime.info.poster}
+            src={aboutData?.anime.info.poster}
             // alt={aboutData.anime.info.name || ""}
           />
           {isLoading && (

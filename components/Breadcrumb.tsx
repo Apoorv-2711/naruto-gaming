@@ -4,7 +4,7 @@ import Link from "next/link";
 import React from "react";
 
 type Props = {
-  aboutData: ScrapedAnimeAboutInfo["anime"];
+  aboutData?: ScrapedAnimeAboutInfo["anime"];
   isWatching?: boolean;
 };
 
@@ -18,11 +18,11 @@ export default function Breadcrumb({ aboutData, isWatching }: Props) {
       <ChevronRight className="w-4 h-4" />
       <Link href="/tv" className="hover:text-white flex items-center gap-1">
         <Tv2 className="w-4 h-4" />
-        {aboutData.info.stats.type}
+        {aboutData?.info.stats.type}
       </Link>
       <ChevronRight className="w-4 h-4" />
       <span className="text-gray-500 truncate">
-        {isWatching && "Watching"} {aboutData.info.name}
+        {isWatching && "Watching"} {aboutData?.info.name}
       </span>
     </nav>
   );
