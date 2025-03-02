@@ -101,18 +101,19 @@ const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
     // console.log("can play", "->", detail);
   }
 
+  const videoUrl =
+    data?.data?.sources && data?.data.sources[0] && data?.data.sources[0].url
+      ? server === "hd-2"
+        ? `https://naruto-gaming.apoorvjain162.workers.dev/api-stream?url=${data?.data.sources[0].url}`
+        : data?.data.sources[0].url
+      : "";
+
   return (
     <>
       <MediaPlayer
         title={episodeServer?.episodeId}
-        src={
-          data?.data?.sources &&
-          data?.data.sources[0] &&
-          data?.data.sources[0].url
-            ? `${data?.data.sources[0].url}`
-            : ""
-        }
-        className="relative aspect-video bg-black mb-4 rounded-lg text-white overflow-hidden"
+        src={videoUrl}
+        className="relative aspect-video bg-black mb-4 rounded-lg text-white "
         playsInline
         onProviderChange={onProviderChange}
         onCanPlay={onCanPlay}
