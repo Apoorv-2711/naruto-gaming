@@ -1,4 +1,5 @@
-import { TimeSlider, VolumeSlider } from "@vidstack/react";
+import { TimeSlider, VolumeSlider, useMediaState } from "@vidstack/react";
+import { usePlayerExtras, type TimeRange } from "./player-context";
 
 export function Volume() {
   return (
@@ -43,6 +44,8 @@ export function Time({ thumbnails }: TimeSliderProps) {
         }
       </TimeSlider.Chapters>
 
+      <SkipMarkers />
+
       <TimeSlider.Thumb className="absolute left-[var(--slider-fill)] top-1/2 z-20 h-[15px] w-[15px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#cacaca] bg-white opacity-0 ring-white/40 transition-opacity group-data-[active]:opacity-100 group-data-[dragging]:ring-4 will-change-[left]" />
 
       <TimeSlider.Preview className="flex flex-col items-center opacity-0 transition-opacity duration-200 data-[visible]:opacity-100 pointer-events-none">
@@ -60,5 +63,32 @@ export function Time({ thumbnails }: TimeSliderProps) {
         <TimeSlider.Value className="text-[13px]" />
       </TimeSlider.Preview>
     </TimeSlider.Root>
+  );
+}
+
+/** Yellow bands over the intro and outro, like the embed players show. */
+function SkipMarkers() {
+  const { intro, outro } = usePlayerExtras();
+  const duration = useMediaState("duration");
+  if (!duration || (!intro && !outro)) return null;
+  const band = (r: TimeRange | null, label: string) => {
+    if (!r) return null;
+    const left = Math.max(0, Math.min(100, (r.start / duration) * 100));
+    const right = Math.max(0, Math.min(100, (r.end / duration) * 100));
+    if (right <= left) return null;
+    return (
+      <div
+        key={label}
+        title={label}
+        className="absolute top-0 h-full rounded-sm bg-yellow-400/90"
+        style={{ left: `${left}%`, width: `${right - left}%` }}
+      />
+    );
+  };
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-[5px] -translate-y-1/2">
+      {band(intro, "Intro")}
+      {band(outro, "Outro")}
+    </div>
   );
 }

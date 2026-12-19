@@ -17,9 +17,13 @@ import {
   OdometerIcon,
   RadioButtonIcon,
   RadioButtonSelectedIcon,
+  NextIcon,
   SettingsIcon,
   SettingsMenuIcon,
+  SubtitlesIcon,
+  FastForwardIcon,
 } from "@vidstack/react/icons";
+import { usePlayerExtras, type PlayerPrefs } from "./player-context";
 
 import { buttonClass, tooltipClass } from "./buttons";
 
@@ -48,9 +52,20 @@ export function Settings({ placement, tooltipPlacement }: SettingsProps) {
         </Tooltip.Content>
       </Tooltip.Root>
       <Menu.Content className={menuClass} placement={placement}>
-        <CaptionSubmenu />
         <QualitySubmenu />
         <SpeedSubmenu />
+        <CaptionSubmenu />
+        <CaptionStyleSubmenu />
+        <ToggleSubmenu
+          label="Autoplay next"
+          prefKey="autoNext"
+          icon={NextIcon}
+        />
+        <ToggleSubmenu
+          label="Auto skip intro/outro"
+          prefKey="autoSkip"
+          icon={FastForwardIcon}
+        />
       </Menu.Content>
     </Menu.Root>
   );
@@ -188,5 +203,95 @@ function SubmenuButton({
       <span className="ml-auto text-sm text-white/50">{hint}</span>
       <ChevronRightIcon className="parent-data-[open]:hidden ml-0.5 h-[18px] w-[18px] text-sm text-white/50" />
     </Menu.Button>
+  );
+}
+
+function ToggleSubmenu({
+  label,
+  prefKey,
+  icon,
+}: {
+  label: string;
+  prefKey: "autoNext" | "autoSkip";
+  icon: React.ComponentType<{ className?: string }>;
+}) {
+  const { prefs, setPrefs } = usePlayerExtras();
+  const value = prefs[prefKey] ? "on" : "off";
+  return (
+    <Menu.Root>
+      <SubmenuButton label={label} hint={value === "on" ? "On" : "Off"} icon={icon} />
+      <Menu.Content className={submenuClass}>
+        <Menu.RadioGroup className="w-full flex flex-col" value={value}>
+          {(["on", "off"] as const).map((v) => (
+            <Radio
+              value={v}
+              key={v}
+              onSelect={() => setPrefs({ [prefKey]: v === "on" } as Partial<PlayerPrefs>)}
+            >
+              {v === "on" ? "On" : "Off"}
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+      </Menu.Content>
+    </Menu.Root>
+  );
+}
+
+const CAPTION_SIZES = [0.75, 1, 1.25, 1.5, 2];
+const CAPTION_COLORS: [string, string][] = [
+  ["White", "#ffffff"],
+  ["Yellow", "#facc15"],
+  ["Cyan", "#22d3ee"],
+  ["Green", "#4ade80"],
+  ["Pink", "#f472b6"],
+];
+const CAPTION_BGS: [string, number][] = [
+  ["None", 0],
+  ["Light", 0.35],
+  ["Medium", 0.6],
+  ["Solid", 0.9],
+];
+
+function CaptionStyleSubmenu() {
+  const { prefs, setPrefs } = usePlayerExtras();
+  const colorName =
+    CAPTION_COLORS.find(([, c]) => c === prefs.captionColor)?.[0] ?? "Custom";
+  return (
+    <Menu.Root>
+      <SubmenuButton
+        label="Subtitle style"
+        hint={`${Math.round(prefs.captionScale * 100)}% · ${colorName}`}
+        icon={SubtitlesIcon}
+      />
+      <Menu.Content className={submenuClass}>
+        <p className="px-2.5 pb-1 pt-2 text-xs uppercase tracking-wider text-white/40">Size</p>
+        <Menu.RadioGroup className="w-full flex flex-col" value={String(prefs.captionScale)}>
+          {CAPTION_SIZES.map((size) => (
+            <Radio value={String(size)} key={size} onSelect={() => setPrefs({ captionScale: size })}>
+              {Math.round(size * 100)}%
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+        <p className="px-2.5 pb-1 pt-3 text-xs uppercase tracking-wider text-white/40">Color</p>
+        <Menu.RadioGroup className="w-full flex flex-col" value={prefs.captionColor}>
+          {CAPTION_COLORS.map(([name, color]) => (
+            <Radio value={color} key={color} onSelect={() => setPrefs({ captionColor: color })}>
+              <span className="inline-flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full border border-white/30" style={{ background: color }} />
+                {name}
+              </span>
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+        <p className="px-2.5 pb-1 pt-3 text-xs uppercase tracking-wider text-white/40">Background</p>
+        <Menu.RadioGroup className="w-full flex flex-col" value={String(prefs.captionBg)}>
+          {CAPTION_BGS.map(([name, bg]) => (
+            <Radio value={String(bg)} key={name} onSelect={() => setPrefs({ captionBg: bg })}>
+              {name}
+            </Radio>
+          ))}
+        </Menu.RadioGroup>
+      </Menu.Content>
+    </Menu.Root>
   );
 }

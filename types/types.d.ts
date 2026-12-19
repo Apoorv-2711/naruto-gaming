@@ -211,6 +211,8 @@ export type estimateSchedule = {
 export type AnimeEpisodeServers = {
   success: boolean;
   data: {
+    headers?: { Referer?: string };
+    download?: string;
     tracks: [
       {
         file: string;
