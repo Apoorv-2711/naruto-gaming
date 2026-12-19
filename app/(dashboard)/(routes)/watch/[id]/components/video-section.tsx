@@ -1,4 +1,5 @@
 "use client";
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +29,14 @@ export default function VideoSection({
 }: Props) {
   const router = useRouter();
   const episodeNo = episodeServer?.episodeNo;
+  const goNext = useCallback(
+    () => nextEpisodeId && router.push(`/watch/${nextEpisodeId}`),
+    [nextEpisodeId, router]
+  );
+  const goPrev = useCallback(
+    () => prevEpisodeId && router.push(`/watch/${prevEpisodeId}`),
+    [prevEpisodeId, router]
+  );
 
   return (
     <section className="min-w-0 space-y-4">
@@ -70,7 +79,12 @@ export default function VideoSection({
           Couldn&apos;t load servers for this episode. Try another episode.
         </div>
       ) : (
-        <VideoPlayer episodeServer={episodeServer} aboutData={aboutData} />
+        <VideoPlayer
+          episodeServer={episodeServer}
+          aboutData={aboutData}
+          onNext={nextEpisodeId ? goNext : null}
+          onPrev={prevEpisodeId ? goPrev : null}
+        />
       )}
     </section>
   );

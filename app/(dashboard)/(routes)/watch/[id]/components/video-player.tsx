@@ -7,6 +7,8 @@ import {
   MediaProvider,
   Poster,
   Track,
+  useMediaRemote,
+  useMediaState,
   type MediaPlayerInstance,
   type MediaProviderAdapter,
 } from "@vidstack/react";
@@ -14,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { VideoLayout } from "./video-layout";
 import { getAnimeStreamingLink } from "@/actions/anime-streaming-link";
+import { getZokoStream } from "@/actions/zoko-stream";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type {
@@ -21,16 +24,45 @@ import type {
   ScrapedEpisodeServers,
 } from "@/types/scrapper/episodeServers";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
+import { PlayerExtrasProvider, toRange, usePlayerPrefs } from "./player-context";
 
 type Category = "sub" | "dub";
 const AUDIO_PREF_KEY = "naruto-gaming:audio";
+// HLS proxy in naruto-gaming-api (src/routes/proxy.ts).
+// Our own HLS entry for ZokoAnime. The site also lists an iframe server named
+// "zokoanime", so ours is told apart by id, never by name.
+const ZOKO_HLS_ID = 900;
+const ZOKO_HLS_NAME = "zoko-hls";
+const STREAM_PROXY = `${process.env.NEXT_PUBLIC_API_URL}/proxy`;
+
+function zokoIdsFromEmbeds(servers?: ScrapedEpisodeServers) {
+  if (!servers) return null;
+  for (const s of [...servers.sub, ...servers.dub, ...servers.raw]) {
+    const m = s.embedUrl?.match(
+      /zokoanime\.[a-z]+\/stream\/(mal|ani|anilist)\/(\d+)\/(\d+)\//i
+    );
+    if (m) {
+      return {
+        idType: (m[1].toLowerCase() === "mal" ? "mal" : "anilist") as
+          | "mal"
+          | "anilist",
+        id: Number(m[2]),
+        episode: Number(m[3]),
+      };
+    }
+  }
+  return null;
+}
 
 type Props = {
   episodeServer?: ScrapedEpisodeServers;
   aboutData?: ScrapedAnimeAboutInfo;
+  onNext?: (() => void) | null;
+  onPrev?: (() => void) | null;
 };
 
-export default function VideoPlayer({ episodeServer, aboutData }: Props) {
+export default function VideoPlayer({ episodeServer, aboutData, onNext = null, onPrev = null }: Props) {
+  const [prefs, setPrefs] = usePlayerPrefs();
   const [preferred, setPreferred] = useState<Category>("sub");
   const [serverName, setServerName] = useState<string | null>(null);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -46,6 +78,26 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
     }
   }, []);
 
+  // The source site no longer exposes MAL/AniList ids on the info page, but its own
+  // zokoanime embed carries them (…/stream/mal/1735/1/sub). Prefer that, then the info page.
+  const embedIds = useMemo(() => zokoIdsFromEmbeds(episodeServer), [episodeServer]);
+  const malId = aboutData?.anime.info.malId;
+  const anilistId = aboutData?.anime.info.anilistId;
+  const zokoIdType: "mal" | "anilist" | null = embedIds
+    ? embedIds.idType
+    : malId && malId > 0
+    ? "mal"
+    : anilistId && anilistId > 0
+    ? "anilist"
+    : null;
+  const zokoId = embedIds
+    ? embedIds.id
+    : zokoIdType === "mal"
+    ? malId
+    : anilistId;
+  const episodeNo = embedIds?.episode || episodeServer?.episodeNo || 0;
+  const hasZoko = Boolean(zokoIdType && zokoId && episodeNo > 0);
+
   const sub = useMemo(() => episodeServer?.sub ?? [], [episodeServer]);
   const dub = useMemo(() => episodeServer?.dub ?? [], [episodeServer]);
 
@@ -54,39 +106,78 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
     (preferred === "sub" ? sub : dub).length > 0
       ? preferred
       : preferred === "sub"
-        ? "dub"
-        : "sub";
-  const servers = category === "sub" ? sub : dub;
+      ? "dub"
+      : "sub";
+  const servers = useMemo(() => {
+    const base = category === "sub" ? sub : dub;
+    if (!hasZoko) return base;
+    // First in the list, so it is the default whenever it is available.
+    return [
+      { serverName: ZOKO_HLS_NAME, serverId: ZOKO_HLS_ID, embedUrl: null },
+      ...base,
+    ];
+  }, [category, sub, dub, hasZoko]);
 
   // Derived, not stored: the chosen server is kept across episodes when it exists, otherwise the first one.
   const selected: EpisodeServer | undefined =
     servers.find((s) => s.serverName === serverName) ?? servers[0];
   const embedUrl = selected?.embedUrl ?? null;
+  const isZoko = selected?.serverId === ZOKO_HLS_ID;
 
-  // The old HLS endpoint is only queried when the site gives no embed for this server.
+  // Site embeds play in an iframe. ZokoAnime and servers without an embed use HLS.
   const { data, isLoading } = useQuery({
-    queryKey: [
-      "animeStreamingLink",
-      episodeServer?.episodeId,
-      selected?.serverName,
-      category,
-    ],
+    queryKey: isZoko
+      ? ["zokoStream", zokoIdType, zokoId, episodeNo, category]
+      : [
+          "animeStreamingLink",
+          episodeServer?.episodeId,
+          selected?.serverName,
+          category,
+        ],
     queryFn: () =>
-      getAnimeStreamingLink(
-        episodeServer!.episodeId,
-        selected!.serverName,
-        category,
-      ),
+      isZoko
+        ? getZokoStream({
+            id: String(zokoId),
+            episode: episodeNo,
+            category,
+            idType: zokoIdType!,
+          })
+        : getAnimeStreamingLink(
+            episodeServer!.episodeId,
+            selected!.serverName,
+            category
+          ),
     staleTime: Infinity,
-    enabled: !!episodeServer && !!selected && !embedUrl,
+    enabled: isZoko ? hasZoko : !!episodeServer && !!selected && !embedUrl,
   });
 
+  // ZokoAnime playlists only answer requests with a zokoanime.video Origin/Referer,
+  // which a browser cannot send, so they go through the API's stream proxy (it
+  // rewrites the variant and segment URLs too). hd-2 needs the same proxy.
   const rawSource = data?.data?.sources?.[0]?.url;
-  const videoUrl = rawSource
-    ? selected?.serverName === "hd-2"
-      ? `https://naruto-gaming.apoorvjain162.workers.dev/api-stream?url=${rawSource}`
-      : rawSource
-    : "";
+  const referer = data?.data?.headers?.Referer;
+  const needsProxy = isZoko || selected?.serverName === "hd-2";
+  const viaProxy = (url: string) =>
+    `${STREAM_PROXY}?${new URLSearchParams({ url, ...(referer ? { ref: referer } : {}) })}`;
+  const videoUrl = !rawSource ? "" : needsProxy ? viaProxy(rawSource) : rawSource;
+
+  // Subtitle files sit on the same CDN and also refuse requests from this site (403).
+  const captionTracks = useMemo(() => {
+    const tracks = (data?.data?.tracks ?? []).filter((t) => t.kind === "captions" && t.file);
+    // Turn one track on by default: the one the source marks, else English, else the first.
+    const defaultIndex = Math.max(
+      0,
+      tracks.findIndex((t) => t.default) >= 0
+        ? tracks.findIndex((t) => t.default)
+        : tracks.findIndex((t) => /english/i.test(t.label ?? ""))
+    );
+    return tracks.map((t, i) => ({
+      src: needsProxy ? viaProxy(t.file) : t.file,
+      label: t.label || `Subtitle ${i + 1}`,
+      isDefault: i === defaultIndex,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, needsProxy, referer]);
 
   // Re-subscribe whenever the HLS player mounts or unmounts.
   useEffect(() => {
@@ -113,6 +204,19 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
     }
   }
 
+  const extras = useMemo(
+    () => ({
+      intro: toRange(data?.data?.intro),
+      outro: toRange(data?.data?.outro),
+      downloadUrl: data?.data?.download || null,
+      onNext,
+      onPrev,
+      prefs,
+      setPrefs,
+    }),
+    [data, onNext, onPrev, prefs, setPrefs]
+  );
+
   const thumbnails =
     data?.data?.tracks?.find((track) => track.kind === "thumbnails")?.file ||
     "";
@@ -133,40 +237,50 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
   } else if (videoUrl) {
     stage = (
       <MediaPlayer
+        key={videoUrl}
         title={episodeServer?.episodeId}
-        src={videoUrl}
+        // The proxied URL has no .m3u8 extension, so state the type or Vidstack won't use HLS.
+        src={{ src: videoUrl, type: "application/x-mpegurl" }}
         className="absolute inset-0 h-full w-full text-white"
         playsInline
         onProviderChange={onProviderChange}
         ref={player}
         autoPlay
         load="visible"
+        // Remembers volume, mute, speed, quality and subtitle language between visits.
+        storage="naruto-gaming:player"
+        // Space/k play, ←/→ seek, ↑/↓ volume, f fullscreen, m mute, c captions, 0-9 jump.
+        keyTarget="document"
       >
+        <ResumePosition storageKey={`naruto-gaming:resume:${episodeServer?.episodeId}`} />
         <MediaProvider>
           <Poster
             className="absolute inset-0 block h-full w-full rounded-md object-contain opacity-0 transition-opacity data-[visible]:opacity-100"
             src={aboutData?.anime.info.poster}
           />
-          {data?.data?.tracks
-            ?.filter((track) => track.kind === "captions")
-            .map((track) => (
-              <Track
-                src={track.file}
-                label={track.label}
-                kind={track.kind as "captions"}
-                key={track.file}
-              />
-            ))}
+          {captionTracks.map((track) => (
+            <Track
+              src={track.src}
+              label={track.label}
+              kind="captions"
+              // The CDN labels .vtt files as text/html, so state the format.
+              type="vtt"
+              default={track.isDefault}
+              key={track.src}
+            />
+          ))}
         </MediaProvider>
         <div
           className={cn(
             "absolute inset-0 flex items-center justify-center bg-black/50 transition-all duration-300",
-            !isBuffering && "hidden",
+            !isBuffering && "hidden"
           )}
         >
           <Loader2 className="size-10 animate-spin text-white" />
         </div>
-        <VideoLayout thumbnails={thumbnails} />
+        <PlayerExtrasProvider value={extras}>
+          <VideoLayout thumbnails={thumbnails} />
+        </PlayerExtrasProvider>
       </MediaPlayer>
     );
   } else if (isLoading) {
@@ -197,7 +311,8 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
               className="inline-flex rounded-lg bg-black/40 p-1"
             >
               {(["sub", "dub"] as Category[]).map((c) => {
-                const count = (c === "sub" ? sub : dub).length;
+                const count =
+                  (c === "sub" ? sub : dub).length + (hasZoko ? 1 : 0);
                 return (
                   <button
                     key={c}
@@ -209,7 +324,7 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
                       "h-8 min-w-[72px] rounded-md px-4 text-xs font-semibold uppercase transition disabled:cursor-not-allowed disabled:opacity-40",
                       category === c
                         ? "bg-pink-500 text-white shadow"
-                        : "text-gray-400 hover:text-white",
+                        : "text-gray-400 hover:text-white"
                     )}
                   >
                     {c}
@@ -240,7 +355,7 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
                       "h-9 min-w-[112px] rounded-lg border px-4 text-xs font-semibold uppercase tracking-wide transition",
                       active
                         ? "border-pink-500 bg-pink-500/15 text-pink-200"
-                        : "border-white/10 bg-black/20 text-gray-300 hover:border-white/25 hover:text-white",
+                        : "border-white/10 bg-black/20 text-gray-300 hover:border-white/25 hover:text-white"
                     )}
                   >
                     {s.serverName}
@@ -253,4 +368,46 @@ export default function VideoPlayer({ episodeServer, aboutData }: Props) {
       )}
     </div>
   );
+}
+
+/**
+ * Saves where the viewer is in this episode and jumps back there next time.
+ * Positions in the first 10 s or the last 30 s are not worth resuming.
+ */
+function ResumePosition({ storageKey }: { storageKey: string }) {
+  const remote = useMediaRemote();
+  const canPlay = useMediaState("canPlay");
+  const duration = useMediaState("duration");
+  const currentTime = useMediaState("currentTime");
+  const restored = useRef(false);
+  const lastSaved = useRef(0);
+
+  useEffect(() => {
+    restored.current = false;
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!canPlay || !duration || restored.current) return;
+    restored.current = true;
+    try {
+      const saved = Number(window.localStorage.getItem(storageKey));
+      if (saved > 10 && saved < duration - 30) remote.seek(saved);
+    } catch {
+      /* storage blocked */
+    }
+  }, [canPlay, duration, storageKey, remote]);
+
+  useEffect(() => {
+    if (!restored.current || !duration) return;
+    if (Math.abs(currentTime - lastSaved.current) < 5) return;
+    lastSaved.current = currentTime;
+    try {
+      if (currentTime > duration - 30) window.localStorage.removeItem(storageKey);
+      else window.localStorage.setItem(storageKey, String(Math.floor(currentTime)));
+    } catch {
+      /* storage blocked */
+    }
+  }, [currentTime, duration, storageKey]);
+
+  return null;
 }
