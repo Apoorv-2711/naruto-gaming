@@ -16,7 +16,7 @@ type ShareSectionProps = {};
 
 const ShareSection: FC<ShareSectionProps> = ({}) => {
   return (
-    <div className="bg-[#1a1a1a] p-4 flex lg:flex-row flex-col  lg:items-center justify-start md:gap-8 gap-5">
+    <div className="bg-[#1a1a1a] page-x py-4 flex lg:flex-row flex-col  lg:items-center justify-start md:gap-8 gap-5">
       <div className="flex items-center space-x-2">
         <Image
           alt="Avatar"

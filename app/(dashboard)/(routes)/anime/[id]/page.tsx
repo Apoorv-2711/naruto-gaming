@@ -1,7 +1,9 @@
 import { getAnimeInfoData } from "@/actions/anime-about-info";
 import Breadcrumb from "@/components/Breadcrumb";
 import Info from "@/components/Info";
-import { getAnimeAboutInfo } from "@/server/narutogaming/scrappers/animeAboutInfo";
+import AnimeCharacters from "@/components/AnimeCharacters";
+import AnimeRecommended from "@/components/AnimeRecommended";
+import AnimeMostPopular from "@/components/AnimeMostPopular";
 import { QueryClient } from "@tanstack/react-query";
 
 type Props = {
@@ -19,13 +21,22 @@ const anime = async (props: Props) => {
     queryFn: () => getAnimeInfoData(id),
   });
 
-  // console.log(data.anime);
+  const about = data.data;
 
   return (
-    <div className="sm:px-6 text-white sm:pt-[70px] pt-[56px] min-h-[calc(100dvh-56px)]">
-      {/* Breadcrumb */}
-      <Breadcrumb aboutData={data.data?.anime} />
-      <Info animeData={data.data} />
+    <div className="min-h-[calc(100dvh-56px)] pt-[56px] text-white sm:pt-[70px]">
+      <Breadcrumb aboutData={about?.anime} />
+      <Info animeData={about} />
+
+      <div className="page-container grid gap-10 py-10 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-12">
+          <AnimeCharacters items={about?.anime.info.charactersVoiceActors} />
+          <AnimeRecommended items={about?.recommendedAnimes} />
+        </div>
+        <div className="xl:sticky xl:top-20 xl:self-start">
+          <AnimeMostPopular items={about?.mostPopularAnimes} />
+        </div>
+      </div>
     </div>
   );
 };

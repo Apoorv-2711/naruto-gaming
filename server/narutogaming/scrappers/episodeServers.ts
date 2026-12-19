@@ -1,8 +1,45 @@
-import { load, type CheerioAPI, type SelectorType } from "cheerio";
+import { load, type CheerioAPI } from "cheerio";
 import { client } from "@/server/config/client";
 import { HiAnimeError } from "../error";
-import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
-import { SRC_AJAX_URL, SRC_BASE_URL } from "@/lib/constants";
+import {
+  ScrapedEpisodeServers,
+  type EpisodeServer,
+} from "@/types/scrapper/episodeServers";
+import { SRC_REST_URL } from "@/lib/constants";
+
+function decodeEmbedUrl(hash?: string): string | null {
+  if (!hash) return null;
+  try {
+    const url = Buffer.from(hash, "base64").toString("utf8").trim();
+    return /^https?:\/\//.test(url) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseServers(
+  $: CheerioAPI,
+  blockSelector: string
+): EpisodeServer[] {
+  const servers: EpisodeServer[] = [];
+  const seen = new Set<string>();
+  $(`${blockSelector} .server-item`).each((_, el) => {
+    const name = (
+      $(el).attr("data-server-name")?.trim() || $(el).find("a").text().trim()
+    ).toLowerCase();
+    const embedUrl = decodeEmbedUrl($(el).attr("data-hash"));
+    // The site lists some servers twice (e.g. a backup link); keep one copy.
+    const key = `${name}|${embedUrl}`;
+    if (!name || seen.has(key)) return;
+    seen.add(key);
+    servers.push({
+      serverName: name,
+      serverId: servers.length + 1,
+      embedUrl,
+    });
+  });
+  return servers;
+}
 
 export async function getEpisodeServers(
   episodeId: string
@@ -27,46 +64,17 @@ export async function getEpisodeServers(
     const epId = episodeId.split("?ep=")[1];
 
     const { data } = await client.get(
-      `${SRC_AJAX_URL}/v2/episode/servers?episodeId=${epId}`,
-      {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-          Referer: new URL(`/watch/${episodeId}`, SRC_BASE_URL).href,
-        },
-      }
+      `${SRC_REST_URL}/episode/servers?episodeId=${epId}`
     );
 
-    const $: CheerioAPI = load(data.html);
+    const $: CheerioAPI = load(data?.html ?? "");
 
-    const epNoSelector: SelectorType = ".server-notice strong";
-    res.episodeNo = Number($(epNoSelector).text().split(" ").pop()) || 0;
+    res.episodeNo =
+      Number($(".server-notice b").first().text().split(" ").pop()) || 0;
 
-    $(`.ps_-block.ps_-block-sub.servers-sub .ps__-list .server-item`).each(
-      (_, el) => {
-        res.sub.push({
-          serverName: $(el).find("a").text().toLowerCase().trim(),
-          serverId: Number($(el)?.attr("data-server-id")?.trim()) || null,
-        });
-      }
-    );
-
-    $(`.ps_-block.ps_-block-sub.servers-dub .ps__-list .server-item`).each(
-      (_, el) => {
-        res.dub.push({
-          serverName: $(el).find("a").text().toLowerCase().trim(),
-          serverId: Number($(el)?.attr("data-server-id")?.trim()) || null,
-        });
-      }
-    );
-
-    $(`.ps_-block.ps_-block-sub.servers-raw .ps__-list .server-item`).each(
-      (_, el) => {
-        res.raw.push({
-          serverName: $(el).find("a").text().toLowerCase().trim(),
-          serverId: Number($(el)?.attr("data-server-id")?.trim()) || null,
-        });
-      }
-    );
+    res.sub = parseServers($, ".servers-sub");
+    res.dub = parseServers($, ".servers-dub");
+    res.raw = parseServers($, ".servers-raw");
 
     return res;
   } catch (err: any) {

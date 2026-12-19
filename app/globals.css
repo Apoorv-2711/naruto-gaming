@@ -111,3 +111,13 @@ body,
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  /* One horizontal padding scale for every section; use on full-width bands too. */
+  .page-x {
+    @apply px-3 sm:px-4 lg:px-6;
+  }
+  .page-container {
+    @apply mx-auto w-full max-w-[1440px] page-x;
+  }
+}

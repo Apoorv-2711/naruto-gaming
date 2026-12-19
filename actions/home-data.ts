@@ -4,9 +4,10 @@ import { ScrapedHomePage } from "@/types/scrapper/homePage";
 
 export const getHomeData = async () => {
   const res = await fetch(
-    `https://naruto-gaming-api.vercel.app/api/v1/narutogaming/home`,
+    `${process.env.NEXT_PUBLIC_API_URL}/narutogaming/home`,
     {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
       },

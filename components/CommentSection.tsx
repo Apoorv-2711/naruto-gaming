@@ -94,7 +94,7 @@ const CommentSection: FC<CommentSectionProps> = ({}) => {
 
   if (!showComments) {
     return (
-      <div className="bg-[#262525] p-6 h-[100px]">
+      <div className="bg-[#262525] page-x py-6 h-[100px]">
         <div className="flex justify-center items-center h-full">
           <div className="flex flex-row  justify-center items-center gap-x-2 border border-gray-500 p-3 rounded-xl">
             <Label className="text-white" htmlFor="show-comments">
@@ -113,14 +113,7 @@ const CommentSection: FC<CommentSectionProps> = ({}) => {
 
   return (
     <div className="flex flex-row h-[300px] w-full justify-between bg-gradient-to-t to-[#2d2c2c] from-[#201f1f]">
-      <Image
-        alt="comment"
-        className="h-[300px] w-[300px] hidden lg:block"
-        height="1080"
-        src="https://hianime.to/images/discussion.png"
-        width="1080"
-      />
-      <div className="p-6 lg:w-[calc(100%-300px)] w-full">
+      <div className="page-x py-6 w-full">
         <div className="flex flex-row justify-between items-center mb-4">
           <Tabs defaultValue={activeTab}>
             <TabsList className="bg-transparent hidden sm:block">

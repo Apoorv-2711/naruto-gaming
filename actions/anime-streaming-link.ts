@@ -8,9 +8,10 @@ export const getAnimeStreamingLink = async (
   category: string
 ) => {
   const res = await fetch(
-    `https://naruto-gaming-api.vercel.app/api/v1/narutogaming/episode/sources?animeEpisodeId=${animeEpisodeId}&server=${server}&category=${category}`,
+    `${process.env.NEXT_PUBLIC_API_URL}/narutogaming/episode/sources?animeEpisodeId=${animeEpisodeId}&server=${server}&category=${category}`,
     {
       method: "GET",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
       },

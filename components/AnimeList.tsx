@@ -3,13 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { ArrowRightIcon, Dot, Mic, Subtitles } from "lucide-react";
 import { Separator } from "./ui/separator";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import Image from "next/image";
-import InsideHoverCard from "./InsideHoverCard";
+import HoverPreview from "./HoverPreview";
 import Balancer from "react-wrap-balancer";
 import { ScrapedHomePage } from "@/types/scrapper/homePage";
 
@@ -27,26 +22,21 @@ const AnimeList: React.FC<AnimeListPorps> = ({ data, header, className }) => {
         {data?.map((item, idx) => (
           <Fragment key={idx + "__VK__AJ__NG"}>
             <div className="flex flex-row justify-start space-x-3">
-              <HoverCard openDelay={0} closeDelay={0}>
-                <HoverCardTrigger asChild>
-                  <Link href={`/anime/${item.id}`} passHref>
-                    <Image
-                      alt={item.name ? item.name : "__VK__AJ__NG"}
-                      className="w-16 h-20 rounded-md mb-2 "
-                      height="1080"
-                      src={item.poster ? item.poster : "/logo.png"}
-                      style={{
-                        aspectRatio: "75/75",
-                        objectFit: "cover",
-                      }}
-                      width="1080"
-                    />
-                  </Link>
-                </HoverCardTrigger>
-                <HoverCardContent className=" dark min-w-[350px] w-min  bg-[#49494929] text-white rounded-lg border-none bg-opacity-60 backdrop-blur-lg p-0 m-0">
-                  <InsideHoverCard id={item?.id} />
-                </HoverCardContent>
-              </HoverCard>
+              <HoverPreview id={item?.id}>
+                <Link href={`/anime/${item.id}`} passHref>
+                  <Image
+                    alt={item.name ? item.name : "__VK__AJ__NG"}
+                    className="w-16 h-20 rounded-md mb-2 "
+                    height="1080"
+                    src={item.poster ? item.poster : "/logo.png"}
+                    style={{
+                      aspectRatio: "75/75",
+                      objectFit: "cover",
+                    }}
+                    width="1080"
+                  />
+                </Link>
+              </HoverPreview>
               <div className="flex flex-col items-start space-y-2">
                 <h3 className="font-semibold">{item.name}</h3>
                 <div className="flex sm:flex-row flex-wrap gap-x-[1px] items-center sm:justify-center justify-start">
