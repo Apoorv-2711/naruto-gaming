@@ -10,7 +10,7 @@ type Props = {
 
 export default function Breadcrumb({ aboutData, isWatching }: Props) {
   return (
-    <nav className="p-4 flex items-center gap-2 text-sm text-gray-400 bg-[#212135]">
+    <nav className="page-x py-4 flex items-center gap-2 text-sm text-gray-400 bg-[#212135]">
       <Link href="/" className="hover:text-white flex items-center gap-1">
         <HomeIcon className="w-4 h-4" />
         Home

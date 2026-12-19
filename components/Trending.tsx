@@ -17,11 +17,9 @@ type TrendingProps = {
 
 const Trending: FC<TrendingProps> = ({ trendingData }) => {
   return (
-    <div className="h-full mx-auto">
-      <h3 className="text-2xl font-bold mt-12  ml-4 text-[#f97316]">
-        Trending
-      </h3>
-      <div className="flex overflow-x-auto p-6 sm:pr-14 items-center justify-center ">
+    <div className="h-full page-container">
+      <h3 className="text-2xl font-bold mt-12 text-[#f97316]">Trending</h3>
+      <div className="flex overflow-x-auto py-6 sm:pr-14 items-center justify-center ">
         <Carousel className="w-full">
           <CarouselContent className="sm:space-x-4">
             {trendingData?.map((item, idx) => {

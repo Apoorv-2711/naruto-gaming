@@ -14,7 +14,7 @@ const TopAiringSection: FC<TopSectionProps> = ({ topAiringAnimes }) => {
   const LatestCompletedData = topAiringAnimes?.slice(15, 20);
 
   return (
-    <div className="text-white flex flex-row flex-wrap justify-between p-4 items-center">
+    <div className="page-container text-white flex flex-row flex-wrap justify-between py-4 items-center">
       <AnimeList
         data={TopAiringData}
         header={"Top Airing"}

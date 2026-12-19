@@ -1,242 +1,256 @@
 "use client";
 import "@vidstack/react/player/styles/base.css";
-import { useEffect, useRef, useState } from "react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   isHLSProvider,
   MediaPlayer,
   MediaProvider,
   Poster,
-  SeekButton,
   Track,
-  useMediaState,
-  type MediaCanPlayDetail,
-  type MediaCanPlayEvent,
   type MediaPlayerInstance,
   type MediaProviderAdapter,
 } from "@vidstack/react";
-import { VideoLayout } from "./video-layout";
-import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
 import { useQuery } from "@tanstack/react-query";
-import { getAnimeStreamingLink } from "@/actions/anime-streaming-link";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
+import { VideoLayout } from "./video-layout";
+import { getAnimeStreamingLink } from "@/actions/anime-streaming-link";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import type {
+  EpisodeServer,
+  ScrapedEpisodeServers,
+} from "@/types/scrapper/episodeServers";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
+
+type Category = "sub" | "dub";
+const AUDIO_PREF_KEY = "naruto-gaming:audio";
 
 type Props = {
   episodeServer?: ScrapedEpisodeServers;
   aboutData?: ScrapedAnimeAboutInfo;
 };
 
-const VideoPlayer = ({ episodeServer, aboutData }: Props) => {
-  const [server, setServer] = useState<string>(
-    episodeServer && episodeServer.sub[0] && episodeServer.sub[0].serverName
-      ? episodeServer.sub[0].serverName
-      : episodeServer && episodeServer.dub[0] && episodeServer.dub[0].serverName
-      ? episodeServer.dub[0].serverName
-      : ""
-  );
-  const [category, setCategory] = useState("sub");
+export default function VideoPlayer({ episodeServer, aboutData }: Props) {
+  const [preferred, setPreferred] = useState<Category>("sub");
+  const [serverName, setServerName] = useState<string | null>(null);
   const [isBuffering, setIsBuffering] = useState(false);
-  const { data, isLoading, isError } = useQuery({
+  const player = useRef<MediaPlayerInstance>(null);
+
+  // Restore the viewer's audio preference after mount (storage is unavailable on the server).
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(AUDIO_PREF_KEY);
+      if (saved === "sub" || saved === "dub") setPreferred(saved);
+    } catch {
+      /* storage blocked: keep the default */
+    }
+  }, []);
+
+  const sub = useMemo(() => episodeServer?.sub ?? [], [episodeServer]);
+  const dub = useMemo(() => episodeServer?.dub ?? [], [episodeServer]);
+
+  // Fall back to the other track when the preferred one has no servers for this episode.
+  const category: Category =
+    (preferred === "sub" ? sub : dub).length > 0
+      ? preferred
+      : preferred === "sub"
+        ? "dub"
+        : "sub";
+  const servers = category === "sub" ? sub : dub;
+
+  // Derived, not stored: the chosen server is kept across episodes when it exists, otherwise the first one.
+  const selected: EpisodeServer | undefined =
+    servers.find((s) => s.serverName === serverName) ?? servers[0];
+  const embedUrl = selected?.embedUrl ?? null;
+
+  // The old HLS endpoint is only queried when the site gives no embed for this server.
+  const { data, isLoading } = useQuery({
     queryKey: [
       "animeStreamingLink",
       episodeServer?.episodeId,
-      server,
+      selected?.serverName,
       category,
     ],
-    queryFn: async () =>
-      await getAnimeStreamingLink(episodeServer!.episodeId, server, category),
+    queryFn: () =>
+      getAnimeStreamingLink(
+        episodeServer!.episodeId,
+        selected!.serverName,
+        category,
+      ),
     staleTime: Infinity,
+    enabled: !!episodeServer && !!selected && !embedUrl,
   });
 
-  let player = useRef<MediaPlayerInstance>(null);
+  const rawSource = data?.data?.sources?.[0]?.url;
+  const videoUrl = rawSource
+    ? selected?.serverName === "hd-2"
+      ? `https://naruto-gaming.apoorvjain162.workers.dev/api-stream?url=${rawSource}`
+      : rawSource
+    : "";
 
+  // Re-subscribe whenever the HLS player mounts or unmounts.
   useEffect(() => {
-    if (
-      episodeServer &&
-      episodeServer.sub[0] &&
-      episodeServer.sub[0].serverName
-    ) {
-      setServer(episodeServer.sub[0].serverName);
-    } else if (
-      episodeServer &&
-      episodeServer.dub[0] &&
-      episodeServer.dub[0].serverName
-    ) {
-      setServer(episodeServer.dub[0].serverName);
-    } else {
-      setServer("");
-    }
-  }, [episodeServer]);
-
-  useEffect(() => {
-    // Subscribe to state updates.
-    return player.current!.subscribe(({ paused, viewType, playing }) => {
-      // Give a logic to show buffering indicator.
-
-      if (!paused && !playing) {
-        setIsBuffering((prev) => !prev);
-      } else {
-        setIsBuffering(false);
-      }
+    const instance = player.current;
+    if (!instance) return;
+    return instance.subscribe(({ paused, playing }) => {
+      setIsBuffering(!paused && !playing);
     });
-  }, []);
+  }, [videoUrl]);
 
   function onProviderChange(provider: MediaProviderAdapter | null) {
-    // We can configure provider's here.
     if (isHLSProvider(provider)) {
       provider.config = {};
     }
   }
 
-  // We can listen for the `can-play` event to be notified when the player is ready.
-  function onCanPlay(
-    detail: MediaCanPlayDetail,
-    nativeEvent: MediaCanPlayEvent
-  ) {
-    // console.log("can play", "->", detail);
+  function chooseCategory(next: Category) {
+    setPreferred(next);
+    setServerName(null);
+    try {
+      window.localStorage.setItem(AUDIO_PREF_KEY, next);
+    } catch {
+      /* storage blocked: the choice still applies for this visit */
+    }
   }
 
-  const videoUrl =
-    data?.data?.sources && data?.data.sources[0] && data?.data.sources[0].url
-      ? server === "hd-2"
-        ? `https://naruto-gaming.apoorvjain162.workers.dev/api-stream?url=${data?.data.sources[0].url}`
-        : data?.data.sources[0].url
-      : "";
+  const thumbnails =
+    data?.data?.tracks?.find((track) => track.kind === "thumbnails")?.file ||
+    "";
 
-  return (
-    <>
+  let stage: React.ReactNode;
+  if (embedUrl) {
+    stage = (
+      <iframe
+        key={embedUrl}
+        src={embedUrl}
+        title={`Episode ${episodeServer?.episodeNo ?? ""}`}
+        className="absolute inset-0 h-full w-full"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowFullScreen
+        referrerPolicy="no-referrer"
+      />
+    );
+  } else if (videoUrl) {
+    stage = (
       <MediaPlayer
         title={episodeServer?.episodeId}
         src={videoUrl}
-        className="relative aspect-video bg-black mb-4 rounded-lg text-white "
+        className="absolute inset-0 h-full w-full text-white"
         playsInline
         onProviderChange={onProviderChange}
-        onCanPlay={onCanPlay}
         ref={player}
-        autoPlay={true}
+        autoPlay
         load="visible"
       >
         <MediaProvider>
           <Poster
-            className="absolute inset-0 block h-full w-full rounded-md opacity-0 transition-opacity data-[visible]:opacity-100 object-contain"
+            className="absolute inset-0 block h-full w-full rounded-md object-contain opacity-0 transition-opacity data-[visible]:opacity-100"
             src={aboutData?.anime.info.poster}
-            // alt={aboutData.anime.info.name || ""}
           />
-          {isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Skeleton className="w-full aspect-video bg-white/50" />
-            </div>
-          )}
-
-          {data?.data?.tracks &&
-            data?.data?.tracks.length > 0 &&
-            data?.data.tracks
-              .filter((track) => track.kind === "captions")
-              .map((track) => (
-                <Track
-                  src={track.file}
-                  label={track.label}
-                  kind={track.kind as "captions"}
-                  key={track.file}
-                />
-              ))}
+          {data?.data?.tracks
+            ?.filter((track) => track.kind === "captions")
+            .map((track) => (
+              <Track
+                src={track.file}
+                label={track.label}
+                kind={track.kind as "captions"}
+                key={track.file}
+              />
+            ))}
         </MediaProvider>
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-all duration-300 ",
-            {
-              hidden: !isBuffering,
-            }
+            "absolute inset-0 flex items-center justify-center bg-black/50 transition-all duration-300",
+            !isBuffering && "hidden",
           )}
         >
-          <Loader2 className="text-white size-10 animate-spin" />
+          <Loader2 className="size-10 animate-spin text-white" />
         </div>
-        {/* {(player?.current?.currentTime || 0) >
-          (data?.data?.intro?.start || 0) &&
-          (player.current?.currentTime || 0) < (data?.data?.intro.end || 0) && (
-            <SeekButton asChild seconds={data?.data?.intro.end}>
-              <Button className="absolute bottom-16 right-0 transform -translate-x-1/2 -translate-y-1/2 z-50">
-                Skip Intro
-              </Button>
-            </SeekButton>
-          )} */}
-
-        <VideoLayout
-          thumbnails={
-            (data?.data?.tracks &&
-              data?.data.tracks.length > 0 &&
-              data?.data.tracks.find((track) => track.kind === "thumbnails")
-                ?.file) ||
-            ""
-          }
-        />
+        <VideoLayout thumbnails={thumbnails} />
       </MediaPlayer>
-      <Card className="bg-gray-900 border-t border-gray-800 p-4">
-        <div className="flex justify-between items-start flex-col sm:flex-row gap-3">
-          <div className="bg-pink-100 text-pink-900 rounded-md p-3 order-2 sm:order-1">
-            <p className="font-medium">You are watching</p>
-            <p className="font-bold">Episode {episodeServer?.episodeNo}</p>
-            <p className="text-xs mt-1">
-              If current server doesn&apos;t work please try other servers
-              beside.
-            </p>
+    );
+  } else if (isLoading) {
+    stage = <Skeleton className="absolute inset-0 h-full w-full" />;
+  } else {
+    stage = (
+      <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-gray-400">
+        No stream from this server yet. Pick another one below.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+        {stage}
+      </div>
+
+      {episodeServer && (
+        <div className="space-y-4 rounded-xl border border-white/5 bg-[#13131f] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Audio
+            </span>
+            <div
+              role="group"
+              aria-label="Audio track"
+              className="inline-flex rounded-lg bg-black/40 p-1"
+            >
+              {(["sub", "dub"] as Category[]).map((c) => {
+                const count = (c === "sub" ? sub : dub).length;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    disabled={count === 0}
+                    aria-pressed={category === c}
+                    onClick={() => chooseCategory(c)}
+                    className={cn(
+                      "h-8 min-w-[72px] rounded-md px-4 text-xs font-semibold uppercase transition disabled:cursor-not-allowed disabled:opacity-40",
+                      category === c
+                        ? "bg-pink-500 text-white shadow"
+                        : "text-gray-400 hover:text-white",
+                    )}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-4 sm:order-1">
-            <div>
-              <span className="text-white mr-4">SUB:</span>
-              {episodeServer?.sub.map((ser) => (
-                <Button
-                  key={ser.serverId}
-                  variant="secondary"
-                  className={`mr-2 uppercase 
-                  ${
-                    server === ser.serverName && category === "sub"
-                      ? "bg-pink-500"
-                      : ""
-                  }
-                    `}
-                  onClick={() => {
-                    setServer(ser.serverName);
-                    setCategory("sub");
-                  }}
-                >
-                  {ser.serverName}
-                </Button>
-              ))}
+          <div className="space-y-3 border-t border-white/5 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                Server
+              </span>
+              <p className="text-xs text-gray-500">
+                Not loading? Try another server.
+              </p>
             </div>
-            <div>
-              <span className="text-white mr-4">DUB:</span>
-              {episodeServer?.dub.map((ser) => (
-                <Button
-                  key={ser.serverId}
-                  variant="secondary"
-                  className={`mr-2 uppercase 
-                  ${
-                    server === ser.serverName && category === "dub"
-                      ? "bg-pink-500"
-                      : ""
-                  }
-                    `}
-                  onClick={() => {
-                    setServer(ser.serverName);
-                    setCategory("dub");
-                  }}
-                >
-                  {ser.serverName}
-                </Button>
-              ))}
+            <div className="flex flex-wrap gap-2">
+              {servers.map((s) => {
+                const active = selected?.serverId === s.serverId;
+                return (
+                  <button
+                    key={`${category}-${s.serverId}`}
+                    type="button"
+                    onClick={() => setServerName(s.serverName)}
+                    className={cn(
+                      "h-9 min-w-[112px] rounded-lg border px-4 text-xs font-semibold uppercase tracking-wide transition",
+                      active
+                        ? "border-pink-500 bg-pink-500/15 text-pink-200"
+                        : "border-white/10 bg-black/20 text-gray-300 hover:border-white/25 hover:text-white",
+                    )}
+                  >
+                    {s.serverName}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
-      </Card>
-    </>
+      )}
+    </div>
   );
-};
-
-export default VideoPlayer;
+}

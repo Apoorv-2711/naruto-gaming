@@ -4,10 +4,11 @@ export const USER_AGENT_HEADER =
 export const ACCEPT_HEADER =
   "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9" as const;
 
-export const SRC_BASE_URL = "https://hianime.to/";
-export const SRC_AJAX_URL = "https://hianime.to/ajax";
-export const SRC_HOME_URL = "https://hianime.to/home";
-export const SRC_SEARCH_URL = "https://hianime.to/search";
+export const SRC_BASE_URL = "https://aniwatchtv.ws/";
+export const SRC_AJAX_URL = "https://aniwatchtv.ws/ajax";
+export const SRC_HOME_URL = "https://aniwatchtv.ws/home";
+export const SRC_SEARCH_URL = "https://aniwatchtv.ws/search";
+export const SRC_REST_URL = "https://aniwatchtv.ws/api/theme";
 
 // export const SRC_BASE_URL = `https://${DOMAIN}` as const;
 // export const SRC_AJAX_URL = `${SRC_BASE_URL}/ajax` as const;
@@ -15,7 +16,7 @@ export const SRC_SEARCH_URL = "https://hianime.to/search";
 // export const SRC_SEARCH_URL = `${SRC_BASE_URL}/search` as const;
 
 // previously zoro.to -> aniwatch.to -> aniwatchtv.to
-const DOMAIN = "hianime.to" as const;
+const DOMAIN = "aniwatchtv.ws" as const;
 export const hoverColors = [
   "rgba(76, 224, 210, 0.2)",
   "rgba(243, 255, 185, 0.2)",

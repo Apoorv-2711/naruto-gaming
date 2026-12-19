@@ -42,10 +42,10 @@ const home = async () => {
       <HydrationBoundary state={dehydrate(queryClient)}>
         <CarouselItems carouselData={carouselData} />
         <Trending trendingData={trendingData} />
-        <ShareSection />
         <CommentSection />
         <TopAiringSection topAiringAnimes={topAiringAnimes} />
         <RecentSection />
+        <ShareSection />
       </HydrationBoundary>
     </div>
   );

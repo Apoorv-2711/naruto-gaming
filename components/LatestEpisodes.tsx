@@ -1,8 +1,7 @@
 import { home } from "@/types/types";
 import Image from "next/image";
 import { FC } from "react";
-import InsideHoverCard from "./InsideHoverCard";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
+import HoverPreview from "./HoverPreview";
 import { ArrowRight, Dot } from "lucide-react";
 import { ScrapedHomePage } from "@/types/scrapper/homePage";
 import Link from "next/link";
@@ -27,32 +26,27 @@ const LatestEpisodes: FC<LatestEpisodesProps> = ({ latestEpisodeData }) => {
             className="group mb-5 w-full space-y-3 after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:shadow-highlight"
             key={data.id}
           >
-            <HoverCard openDelay={0} closeDelay={0}>
-              <HoverCardTrigger asChild>
-                <Link href={`/anime/${data.id}`} passHref>
-                  <Image
-                    alt={data.name ? data.name : "__VK__APOORV__NG"}
-                    className="transform rounded-lg brightness-90 transition will-change-auto hover:blur-sm group-hover:brightness-100"
-                    style={{
-                      transform: "translate3d(0, 0, 0)",
-                      aspectRatio: "3/4",
-                      objectFit: "cover",
-                      objectPosition: "center",
-                    }}
-                    src={data.poster ? data.poster : "/logo.png"}
-                    width={720}
-                    height={480}
-                    sizes="(max-width: 640px) 100vw,
+            <HoverPreview id={data?.id}>
+              <Link href={`/anime/${data.id}`} passHref>
+                <Image
+                  alt={data.name ? data.name : "__VK__APOORV__NG"}
+                  className="transform rounded-lg brightness-90 transition will-change-auto hover:blur-sm group-hover:brightness-100"
+                  style={{
+                    transform: "translate3d(0, 0, 0)",
+                    aspectRatio: "3/4",
+                    objectFit: "cover",
+                    objectPosition: "center",
+                  }}
+                  src={data.poster ? data.poster : "/logo.png"}
+                  width={720}
+                  height={480}
+                  sizes="(max-width: 640px) 100vw,
                   (max-width: 1280px) 50vw,
                   (max-width: 1536px) 33vw,
                   25vw"
-                  />
-                </Link>
-              </HoverCardTrigger>
-              <HoverCardContent className=" dark min-w-[350px] w-min  bg-[#25242489] text-white rounded-lg border-none bg-opacity-60 backdrop-blur-lg p-0 m-0">
-                <InsideHoverCard id={data?.id} />
-              </HoverCardContent>
-            </HoverCard>
+                />
+              </Link>
+            </HoverPreview>
             <div className="flex flex-col space-y-2 items-start text-white overflow-hidden">
               <div
                 className=" flex flex-row hover:text-[#f97316] cursor-pointer"

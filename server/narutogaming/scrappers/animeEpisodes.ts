@@ -2,17 +2,12 @@ import { load, type CheerioAPI } from "cheerio";
 import { client } from "@/server/config/client";
 import { HiAnimeError } from "../error";
 import { ScrapedAnimeEpisodes } from "@/types/scrapper/animeEpisodes";
-import { SRC_AJAX_URL, SRC_BASE_URL } from "@/lib/constants";
+import { SRC_REST_URL } from "@/lib/constants";
 
 /**
- * @param {string} animeId - unique anime id
- * @example
- * import { getAnimeEpisodes } from "aniwatch";
- *
- * getAnimeEpisodes("attack-on-titan-112")
- *  .then((data) => console.log(data))
- *  .catch((err) => console.error(err));
- *
+ * Loads the episode list for an anime from the site's REST route.
+ * Each episode's `episodeId` is `<animeId>?ep=<numericEpisodeId>`, the
+ * format the watch page and the server scraper expect.
  */
 export async function getAnimeEpisodes(
   animeId: string
@@ -27,29 +22,24 @@ export async function getAnimeEpisodes(
       throw new HiAnimeError("invalid anime id", getAnimeEpisodes.name, 400);
     }
 
-    const episodesAjax = await client.get(
-      `${SRC_AJAX_URL}/v2/episode/list/${animeId.split("-").pop()}`,
-      {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-          Referer: `${SRC_BASE_URL}/watch/${animeId}`,
-        },
-      }
+    const numericId = animeId.split("-").pop();
+    const { data } = await client.get(
+      `${SRC_REST_URL}/episode/list/${numericId}`
     );
 
-    const $: CheerioAPI = load(episodesAjax.data.html);
+    const $: CheerioAPI = load(data?.html ?? "");
 
-    res.totalEpisodes = Number($(".detail-infor-content .ss-list a").length);
-
-    $(".detail-infor-content .ss-list a").each((_, el) => {
+    $("a.ep-item").each((_, el) => {
+      const dataId = $(el).attr("data-id")?.trim();
       res.episodes.push({
         title: $(el)?.attr("title")?.trim() || null,
-        episodeId: $(el)?.attr("href")?.split("/")?.pop() || null,
+        episodeId: dataId ? `${animeId}?ep=${dataId}` : null,
         number: Number($(el).attr("data-number")),
         isFiller: $(el).hasClass("ssl-item-filler"),
       });
     });
 
+    res.totalEpisodes = res.episodes.length;
     return res;
   } catch (err: any) {
     throw HiAnimeError.wrapError(err, getAnimeEpisodes.name);

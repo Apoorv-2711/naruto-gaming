@@ -41,11 +41,19 @@ const nextConfig = {
         protocol: "https",
       },
       {
+        hostname: "aniwatchtv.ws",
+        protocol: "https",
+      },
+      {
         hostname: "cdn.noitatnemucod.net",
         protocol: "https",
       },
       {
         hostname: "s.megastatics.com",
+        protocol: "https",
+      },
+      {
+        hostname: "cdn.anipixcdn.co",
         protocol: "https",
       },
     ],

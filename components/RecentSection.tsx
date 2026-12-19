@@ -4,7 +4,7 @@ import RightSide from "./RightSide";
 const RecentSection = async () => {
 
   return (
-    <div className="flex xl:flex-row flex-col">
+    <div className="page-container flex xl:flex-row flex-col">
       <LeftSide />
       <RightSide />
     </div>

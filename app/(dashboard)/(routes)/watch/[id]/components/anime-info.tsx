@@ -1,91 +1,100 @@
+"use client";
+import { useState } from "react";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
-import { MessageCircle, Star } from "lucide-react";
-import Image from "next/image";
-import React from "react";
 
 type Props = {
   aboutData?: ScrapedAnimeAboutInfo;
 };
 
+const DESCRIPTION_LIMIT = 220;
+
 export default function AnimeInfo({ aboutData }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const info = aboutData?.anime.info;
+  const more = aboutData?.anime.moreInfo;
+  const genres = Array.isArray(more?.genres) ? (more?.genres as string[]) : [];
+  const description = info?.description ?? "";
+  const isLong = description.length > DESCRIPTION_LIMIT;
+
   return (
-    <aside className="w-full xl:w-[320px] order-3 px-4 sm:px-0">
-      <Card className="bg-[#13131f] p-4">
-        <div className="aspect-[3/4] relative mb-4">
-          <Image
-            src={aboutData?.anime.info.poster || ""}
-            alt={aboutData?.anime.info.name || ""}
-            fill
-            className="object-cover rounded-lg"
-          />
+    <Card className="bg-[#13131f] p-4 sm:p-5">
+      <div className="flex gap-4">
+        <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-lg sm:w-32">
+          {info?.poster && (
+            <Image
+              src={info.poster}
+              alt={info.name ?? ""}
+              fill
+              sizes="128px"
+              className="object-cover"
+            />
+          )}
         </div>
 
-        <h1 className="text-2xl font-bold mb-2">
-          {aboutData?.anime.info.name}
-        </h1>
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-xl font-bold leading-tight sm:text-2xl">
+            {info?.name}
+          </h1>
 
-        <div className="flex flex-wrap gap-2 mb-4">
-          <Badge variant="outline" className="bg-transparent">
-            {aboutData?.anime.info.stats.rating}
-          </Badge>
-          <Badge variant="secondary" className="bg-pink-500">
-            {aboutData?.anime.info.stats.quality}
-          </Badge>
-          <Badge variant="outline" className="bg-green-600 text-white">
-            {aboutData?.anime.info.stats.episodes.sub}
-          </Badge>
-          <Badge variant="outline" className="bg-transparent">
-            {aboutData?.anime.info.stats.episodes.dub}
-          </Badge>
-          <Badge variant="outline" className="bg-transparent">
-            {aboutData?.anime.info.stats.type}
-          </Badge>
-          <Badge variant="outline" className="bg-transparent">
-            {aboutData?.anime.info.stats.duration}
-          </Badge>
+          <div className="flex flex-wrap gap-1.5">
+            {info?.stats.rating && (
+              <Badge variant="outline" className="bg-transparent">
+                {info.stats.rating}
+              </Badge>
+            )}
+            {info?.stats.quality && (
+              <Badge variant="secondary" className="bg-pink-500">
+                {info.stats.quality}
+              </Badge>
+            )}
+            {info?.stats.episodes.sub ? (
+              <Badge variant="outline" className="bg-green-600 text-white">
+                SUB {info.stats.episodes.sub}
+              </Badge>
+            ) : null}
+            {info?.stats.episodes.dub ? (
+              <Badge variant="outline" className="bg-transparent">
+                DUB {info.stats.episodes.dub}
+              </Badge>
+            ) : null}
+            {info?.stats.type && (
+              <Badge variant="outline" className="bg-transparent">
+                {info.stats.type}
+              </Badge>
+            )}
+            {info?.stats.duration && (
+              <Badge variant="outline" className="bg-transparent">
+                {info.stats.duration}
+              </Badge>
+            )}
+          </div>
+
+          {genres.length > 0 && (
+            <p className="text-xs text-gray-400">{genres.join(" · ")}</p>
+          )}
         </div>
+      </div>
 
-        <p className="text-sm text-gray-400 mb-6">
-          {aboutData?.anime.info.description?.substring(0, 100)}...
-          <Button variant="link" className="px-1 text-pink-500 h-auto p-0">
-            + More
-          </Button>
+      {description && (
+        <p className="mt-4 text-sm text-gray-400">
+          {expanded || !isLong
+            ? description
+            : `${description.slice(0, DESCRIPTION_LIMIT).trimEnd()}…`}
+          {isLong && (
+            <Button
+              variant="link"
+              className="h-auto p-0 px-1 text-pink-500"
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded ? "Show less" : "Show more"}
+            </Button>
+          )}
         </p>
-
-        <div className="mb-6">
-          {/* <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold">9.4</span>
-              <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-            </div>
-            <Button className="bg-pink-500 hover:bg-pink-600">Vote now</Button>
-          </div> */}
-
-          {/* <div className="text-sm text-gray-400 mb-2">
-            What do you think about this anime?
-          </div> */}
-
-          {/* <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 bg-transparent">
-              😢 Boring
-            </Button>
-            <Button variant="outline" className="flex-1 bg-transparent">
-              😊 Great
-            </Button>
-            <Button variant="outline" className="flex-1 bg-transparent">
-              🤩 Amazing
-            </Button>
-          </div> */}
-        </div>
-
-        {/* <Button className="w-full bg-[#232334] hover:bg-[#2b2b40]">
-          <MessageCircle className="w-4 h-4 mr-2" />
-          Comments
-        </Button> */}
-      </Card>
-    </aside>
+      )}
+    </Card>
   );
 }
