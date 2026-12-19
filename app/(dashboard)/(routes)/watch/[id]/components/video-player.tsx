@@ -33,7 +33,24 @@ const AUDIO_PREF_KEY = "naruto-gaming:audio";
 // "zokoanime", so ours is told apart by id, never by name.
 const ZOKO_HLS_ID = 900;
 const ZOKO_HLS_NAME = "zoko-hls";
-const STREAM_PROXY = `${process.env.NEXT_PUBLIC_API_URL}/proxy`;
+// Where playlists, segments and subtitles are fetched through. In production this is the
+// laptop proxy (NEXT_PUBLIC_STREAM_PROXY_URL), because the video CDN blocks Vercel's
+// servers. Unset (local development), the API's own /proxy route is used.
+const STREAM_PROXY = `${(
+  process.env.NEXT_PUBLIC_STREAM_PROXY_URL || process.env.NEXT_PUBLIC_API_URL || ""
+).replace(/\/$/, "")}/proxy`;
+
+async function isStreamProxyUp(): Promise<boolean> {
+  try {
+    const res = await fetch(`${STREAM_PROXY}/health`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 function zokoIdsFromEmbeds(servers?: ScrapedEpisodeServers) {
   if (!servers) return null;
@@ -96,7 +113,24 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
     ? malId
     : anilistId;
   const episodeNo = embedIds?.episode || episodeServer?.episodeNo || 0;
-  const hasZoko = Boolean(zokoIdType && zokoId && episodeNo > 0);
+  const zokoKey = `${zokoIdType}:${zokoId}:${episodeNo}`;
+
+  // zoko-hls needs the stream proxy. When it is off (laptop asleep or offline), or the
+  // stream fails, the option is hidden and the site's own servers are used instead.
+  const proxyHealth = useQuery({
+    queryKey: ["streamProxyHealth"],
+    queryFn: isStreamProxyUp,
+    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
+  const [zokoFailed, setZokoFailed] = useState<Record<string, boolean>>({});
+  const hasZoko =
+    Boolean(zokoIdType && zokoId && episodeNo > 0) &&
+    proxyHealth.data === true &&
+    !zokoFailed[zokoKey];
+  const waitingForProxy =
+    Boolean(zokoIdType && zokoId && episodeNo > 0) && proxyHealth.isPending && !serverName;
 
   const sub = useMemo(() => episodeServer?.sub ?? [], [episodeServer]);
   const dub = useMemo(() => episodeServer?.dub ?? [], [episodeServer]);
@@ -222,7 +256,10 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
     "";
 
   let stage: React.ReactNode;
-  if (embedUrl) {
+  if (waitingForProxy) {
+    // Up to 4 s while checking the stream proxy, so the iframe does not flash first.
+    stage = <Skeleton className="absolute inset-0 h-full w-full" />;
+  } else if (embedUrl) {
     stage = (
       <iframe
         key={embedUrl}
@@ -244,6 +281,11 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
         className="absolute inset-0 h-full w-full text-white"
         playsInline
         onProviderChange={onProviderChange}
+        onError={() => {
+          // Stream broke (e.g. the laptop proxy went offline mid-episode): drop zoko-hls
+          // for this episode so the next server takes over.
+          if (isZoko) setZokoFailed((prev) => ({ ...prev, [zokoKey]: true }));
+        }}
         ref={player}
         autoPlay
         load="visible"
