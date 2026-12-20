@@ -8,14 +8,19 @@ type Props = React.ComponentProps<"input"> & {
   icon: LucideIcon;
   error?: string;
   hint?: React.ReactNode;
+  /** red border without an error line (the caller renders its own message in `hint`) */
+  invalid?: boolean;
+  /** small element pinned to the right inside the input (status icon, etc.) */
+  adornment?: React.ReactNode;
 };
 
 /** Labelled input with a leading icon and (for passwords) a show/hide toggle. */
 const AuthField = forwardRef<HTMLInputElement, Props>(
-  ({ label, icon: Icon, error, hint, type, className, id, ...props }, ref) => {
+  ({ label, icon: Icon, error, hint, invalid, adornment, type, className, id, ...props }, ref) => {
     const [show, setShow] = useState(false);
     const isPassword = type === "password";
     const inputId = id ?? `field-${label.toLowerCase().replace(/\s+/g, "-")}`;
+    const bad = !!error || !!invalid;
 
     return (
       <div className="space-y-1.5">
@@ -27,24 +32,27 @@ const AuthField = forwardRef<HTMLInputElement, Props>(
             size={16}
             className={cn(
               "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#f97316]",
-              error && "text-red-400"
+              bad && "text-red-400"
             )}
           />
           <input
             ref={ref}
             id={inputId}
             type={isPassword && show ? "text" : type}
-            aria-invalid={!!error}
+            aria-invalid={bad}
             aria-describedby={error ? `${inputId}-err` : undefined}
             className={cn(
               "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] pl-10 pr-3 text-sm text-white placeholder:text-zinc-600 transition",
               "focus:border-[#f97316]/70 focus:bg-white/[0.07] focus:outline-none focus:ring-4 focus:ring-[#f97316]/10",
-              isPassword && "pr-11",
-              error && "border-red-500/60 focus:border-red-500/70 focus:ring-red-500/10",
+              (isPassword || adornment) && "pr-11",
+              bad && "border-red-500/60 focus:border-red-500/70 focus:ring-red-500/10",
               className
             )}
             {...props}
           />
+          {adornment && (
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2">{adornment}</span>
+          )}
           {isPassword && (
             <button
               type="button"

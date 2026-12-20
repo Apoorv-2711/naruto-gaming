@@ -6,7 +6,11 @@
 - Two-panel dialog (brand panel hidden on mobile). Brand panel: pulsing orange/pink glows, rotating dashed ring around the logo, headline
   "Your anime. Your list. Your voice." and three perks numbered **01 / 02 / 03** in the same bold white zero-padded style as the Trending list.
 - Right panel: animated tab pill (Sign in | Create account, shared `layoutId` highlight), optional **reason banner**, form, "Google & more coming soon" note.
-- Fields: display name (signup only), email, password with show/hide; signup shows a 4-bar strength meter (Weak/Okay/Good/Strong).
+- Fields: display name (signup only), **username (signup only, live availability)**, email, password with show/hide; signup shows a 4-bar strength meter (Weak/Okay/Good/Strong).
+- **Username check** (`components/auth/UsernameField.tsx`, `lib/use-username-check.ts`): prefilled from the display name once it's a valid length (until the person edits it).
+  While typing: spinner, then a green tick + "@name is available", or red **"This username already exists"** with clickable suggestions ("Try: naruto_fan73 · naruto_fan_29").
+  Invalid / reserved names are flagged without a request. Submit is blocked for taken/reserved/invalid names; if someone grabs the name between the check and
+  submit, the server's `409 USERNAME_TAKEN` is shown on the same field. The API answers from a Bloom filter (see API repo `08-username-availability.md`).
 - Validation (client): name >= 2 chars, valid email, password 8-128. Server errors: duplicate email -> inline on the email field; anything else ->
   red alert above the button. Wrong credentials say "Invalid email or password".
 - Success: toast ("Welcome to Naruto Gaming!" / "Welcome back!") and the modal closes. The user stays on the page they were on.
@@ -59,7 +63,7 @@
 
 ## Profile
 - `/profile` (`profile/page.tsx`): gradient banner, avatar, @username, joined date, stat tiles (total + per status), edit form
-  (display name, username, bio with counter, avatar link with live preview, public/private switch), account card (email, method, sign out).
+  (display name, username with the same live availability check (your own current name counts as fine), bio with counter, avatar link with live preview, public/private switch), account card (email, method, sign out).
   Only changed fields are sent. "Username taken" (409) shows inline. Guests see `SignInPrompt`.
 - `/user/[username]` (`user/[username]/page.tsx`): public view (banner, avatar, name, bio, joined). Private profiles show a lock notice; unknown -> "User not found".
   Owner sees an *Edit profile* shortcut.

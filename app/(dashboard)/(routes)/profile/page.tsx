@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  AtSign,
   CalendarDays,
   Check,
   ExternalLink,
@@ -20,6 +19,8 @@ import { Switch } from "@/components/ui/switch";
 import SignInPrompt from "@/components/auth/SignInPrompt";
 import UserAvatar from "@/components/auth/UserAvatar";
 import AuthField from "@/components/auth/AuthField";
+import UsernameField from "@/components/auth/UsernameField";
+import { isBlocking, type UsernameCheckState } from "@/lib/use-username-check";
 import { STATUS_ICON } from "@/components/watchlist/status";
 import { ME_KEY, useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -82,6 +83,7 @@ function ProfileEditor({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [imgOk, setImgOk] = useState(true);
+  const [uname, setUname] = useState<UsernameCheckState>({ status: "idle", message: "", suggestions: [] });
 
   useEffect(() => setForm(initial), [initial]);
   useEffect(() => setImgOk(true), [form.avatarUrl]);
@@ -98,6 +100,7 @@ function ProfileEditor({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
     const errs: Record<string, string> = {};
     if (!form.displayName.trim()) errs.displayName = "Display name can't be empty.";
     if (!USERNAME_RE.test(form.username)) errs.username = "3-24 characters: letters, numbers, underscore.";
+    else if (isBlocking(uname.status)) errs.username = uname.message;
     if (form.avatarUrl && !/^https?:\/\/.+/i.test(form.avatarUrl)) errs.avatarUrl = "Use a full image link starting with https://";
     setErrors(errs);
     if (Object.keys(errs).length) return;
@@ -190,15 +193,11 @@ function ProfileEditor({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
                 onChange={(e) => set("displayName", e.target.value)}
                 error={errors.displayName}
               />
-              <AuthField
-                label="Username"
-                icon={AtSign}
-                maxLength={24}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
+              <UsernameField
                 value={form.username}
-                onChange={(e) => set("username", e.target.value)}
+                onChange={(v) => set("username", v)}
+                ignore={initial.username}
+                onResult={setUname}
                 error={errors.username}
               />
             </div>

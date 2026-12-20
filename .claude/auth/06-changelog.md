@@ -6,10 +6,12 @@ types/user.ts                         shared types (Me, Profile, WatchlistItem, 
 lib/api-client.ts                     fetch wrapper, ApiError, bearer-token store
 lib/user-queries.ts                   react-query hooks for watchlist / continue / progress
 lib/time.ts                           timeAgo, joinedDate, formatClock
-providers/AuthProvider.tsx            session, signIn/signUp/signOut, modal state
+providers/AuthProvider.tsx            session, signIn/signUp/signOut (signUp sends `username`), modal state
 providers/ToastProvider.tsx           toasts
 components/auth/AuthDialog.tsx        sign in / create account modal
-components/auth/AuthField.tsx         icon input with password toggle
+components/auth/AuthField.tsx         icon input with password toggle, `adornment` + `invalid` props
+components/auth/UsernameField.tsx     username input with live availability + suggestions
+lib/use-username-check.ts             debounced, cancellable, cached availability hook + slugifyUsername
 components/auth/UserMenu.tsx          navbar slot (guest buttons / avatar menu)
 components/auth/UserAvatar.tsx        avatar with initials fallback
 components/auth/SignInPrompt.tsx      "sign in to use this page" card
@@ -43,3 +45,8 @@ watch/[id]/components/video-player.tsx      server resume + ServerProgressSync
 ## Not changed
 Scraper `actions/*`, `server/*`, the home page's sample `CommentSection` carousel, `.env` (local edits are yours), dependencies
 (no packages were added; uses framer-motion, radix, lucide, react-query already in `package.json`).
+
+## Username availability (follow-up)
+Sign-up form gained a username field with the live check; the profile editor's username field uses the same component.
+Files: `lib/use-username-check.ts`, `components/auth/UsernameField.tsx` (new); `components/auth/AuthDialog.tsx`, `AuthField.tsx`,
+`providers/AuthProvider.tsx`, `app/(dashboard)/(routes)/profile/page.tsx` (modified).

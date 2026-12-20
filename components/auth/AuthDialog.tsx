@@ -13,6 +13,8 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { cn } from "@/lib/utils";
 import AuthField from "./AuthField";
+import UsernameField from "./UsernameField";
+import { isBlocking, slugifyUsername, type UsernameCheckState } from "@/lib/use-username-check";
 
 export type AuthMode = "signin" | "signup";
 
@@ -52,6 +54,9 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
   const { signIn, signUp } = useAuth();
   const toast = useToast();
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameTouched, setUsernameTouched] = useState(false);
+  const [uname, setUname] = useState<UsernameCheckState>({ status: "idle", message: "", suggestions: [] });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -75,6 +80,10 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
   function validate() {
     const e: Record<string, string> = {};
     if (isSignup && name.trim().length < 2) e.name = "Tell us what to call you (2+ characters).";
+    if (isSignup) {
+      if (!username.trim()) e.username = "Pick a username.";
+      else if (isBlocking(uname.status)) e.username = uname.message;
+    }
     if (!EMAIL_RE.test(email.trim())) e.email = "Enter a valid email address.";
     if (password.length < 8) e.password = "Use at least 8 characters.";
     else if (password.length > 128) e.password = "That's too long (128 max).";
@@ -90,7 +99,7 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
     setBusy(true);
     try {
       if (isSignup) {
-        await signUp({ name: name.trim(), email: email.trim(), password });
+        await signUp({ name: name.trim(), email: email.trim(), password, username: username.trim() });
         toast({ tone: "success", title: "Welcome to Naruto Gaming! 🍥", description: "Your account is ready." });
       } else {
         await signIn({ email: email.trim(), password });
@@ -98,12 +107,17 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
       }
       onOpenChange(false);
       setName("");
+      setUsername("");
+      setUsernameTouched(false);
       setEmail("");
       setPassword("");
     } catch (err: any) {
       const code = err?.code as string | undefined;
       if (code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
         setErrors({ email: "An account with this email already exists." });
+      } else if (code === "USERNAME_TAKEN" || code === "USERNAME_INVALID" || code === "USERNAME_RESERVED") {
+        // lost a race for the name between the live check and submit
+        setErrors({ username: err.message });
       } else {
         setFormError(err?.message || "Something went wrong. Please try again.");
       }
@@ -288,8 +302,27 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
                       placeholder="Naruto Uzumaki"
                       maxLength={50}
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        // suggest a username from the name until the person edits it themselves
+                        if (!usernameTouched) {
+                          const slug = slugifyUsername(e.target.value);
+                          setUsername(slug.length >= 3 ? slug : ""); // don't flash an error while they're still typing
+                        }
+                      }}
                       error={errors.name}
+                    />
+                  )}
+                  {isSignup && (
+                    <UsernameField
+                      value={username}
+                      onChange={(v) => {
+                        setUsername(v);
+                        setUsernameTouched(true);
+                        setErrors((er) => ({ ...er, username: "" }));
+                      }}
+                      onResult={setUname}
+                      error={errors.username}
                     />
                   )}
                   <AuthField

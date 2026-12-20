@@ -25,7 +25,7 @@ type AuthContextValue = {
   /** Returns true when logged in; otherwise opens the modal and returns false. */
   requireAuth: (reason?: string) => boolean;
   signIn: (input: { email: string; password: string }) => Promise<void>;
-  signUp: (input: { name: string; email: string; password: string }) => Promise<void>;
+  signUp: (input: { name: string; email: string; password: string; username?: string }) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<unknown>;
 };
@@ -85,10 +85,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signUp = useCallback<AuthContextValue["signUp"]>(
-    async ({ name, email, password }) => {
+    async ({ name, email, password, username }) => {
       const res = await api<AuthResponse>("/auth/sign-up/email", {
         method: "POST",
-        body: { name, email, password },
+        body: { name, email, password, ...(username ? { username } : {}) },
         noBearer: true,
       });
       await settleSession(res);

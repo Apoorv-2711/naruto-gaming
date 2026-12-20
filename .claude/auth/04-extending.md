@@ -45,6 +45,13 @@ The API has no endpoint for it yet. Add one (e.g. `GET /users/:username/comments
 Roles are set in the DB (`user.role`). A moderator view needs API endpoints to list/resolve reports first; the delete action on comments already
 works for moderators (the "Delete" menu item is currently shown only for your own comments, so extend `CommentItem` once `me` exposes the role).
 
+## Reuse the username check elsewhere
+```tsx
+<UsernameField value={v} onChange={setV} ignore={currentName} onResult={(r) => setBlocked(isBlocking(r.status))} />
+```
+`useUsernameCheck(value, { ignore })` returns `{ status, message, suggestions }` if you need a custom UI. Statuses: idle, own, checking, available, taken, reserved, invalid, error
+(`error` never blocks: the server decides on save).
+
 ## Gotchas
 - Don't call `useAuth()` outside `AuthProvider` (it throws). Everything under `app/layout.tsx` is inside it.
 - `useSearchParams` pages must be wrapped in `<Suspense>` (see the watchlist page) or `next build` fails.
