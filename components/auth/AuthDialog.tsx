@@ -2,16 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Bookmark,
-  Loader2,
-  Lock,
-  Mail,
-  MessageCircle,
-  PlayCircle,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -34,9 +25,9 @@ type Props = {
 };
 
 const PERKS = [
-  { icon: Bookmark, title: "Build your watchlist", text: "Save anime and track what you're watching." },
-  { icon: PlayCircle, title: "Pick up where you left off", text: "Resume any episode on any device." },
-  { icon: MessageCircle, title: "Join the discussion", text: "Comment, reply and react to episodes." },
+  { title: "Build your watchlist", text: "Save anime and track what you're watching." },
+  { title: "Pick up where you left off", text: "Resume any episode on any device." },
+  { title: "Join the discussion", text: "Comment, reply and react to episodes." },
 ];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -201,16 +192,17 @@ export default function AuthDialog({ open, mode, reason, onModeChange, onOpenCha
               </div>
 
               <ul className="space-y-3">
-                {PERKS.map(({ icon: Icon, title, text }, i) => (
+                {PERKS.map(({ title, text }, i) => (
                   <motion.li
                     key={title}
                     initial={{ opacity: 0, x: -12 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.15 + i * 0.1 }}
-                    className="flex items-start gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/5 backdrop-blur-sm"
+                    className="flex items-center gap-4 rounded-xl bg-white/[0.04] p-3 pl-4 ring-1 ring-white/5 backdrop-blur-sm"
                   >
-                    <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f97316]/15 text-[#fdba74]">
-                      <Icon size={16} />
+                    {/* same numbering as the Trending list: bold white, zero-padded */}
+                    <span className="w-8 shrink-0 text-2xl font-bold tabular-nums text-white">
+                      {(i + 1).toString().padStart(2, "0")}
                     </span>
                     <div>
                       <p className="text-sm font-semibold">{title}</p>
