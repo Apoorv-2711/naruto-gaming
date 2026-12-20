@@ -1,6 +1,7 @@
 import { getHomeData } from "@/actions/home-data";
 import CarouselItems from "@/components/CarouselItems";
 import CommentSection from "@/components/CommentSection";
+import ContinueWatching from "@/components/ContinueWatching";
 import RecentSection from "@/components/RecentSection";
 import ShareSection from "@/components/ShareSection";
 import TopAiringSection from "@/components/TopAiringSection";
@@ -41,6 +42,7 @@ const home = async () => {
     <div className="h-full">
       <HydrationBoundary state={dehydrate(queryClient)}>
         <CarouselItems carouselData={carouselData} />
+        <ContinueWatching />
         <Trending trendingData={trendingData} />
         <CommentSection />
         <TopAiringSection topAiringAnimes={topAiringAnimes} />

@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ScrapedAnimeEpisodes } from "@/types/scrapper/animeEpisodes";
+import type { EpisodeProgress } from "@/types/user";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -12,6 +13,8 @@ const BLOCK_SIZE = 100;
 type Props = {
   episodes?: ScrapedAnimeEpisodes;
   activeEpisode?: string | null;
+  /** saved progress by episodeId (logged-in viewers only) */
+  progress?: Record<string, EpisodeProgress>;
   isEpisodesLoading?: boolean;
   isEpisodesError?: boolean;
 };
@@ -19,6 +22,7 @@ type Props = {
 export default function Episodes({
   episodes,
   activeEpisode,
+  progress,
   isEpisodesLoading,
   isEpisodesError,
 }: Props) {
@@ -117,6 +121,12 @@ export default function Episodes({
           <div className="grid grid-cols-5 gap-2">
             {visible.map((ep) => {
               const isActive = ep.episodeId === activeEpisode;
+              const saved = ep.episodeId ? progress?.[ep.episodeId] : undefined;
+              const watched = !!saved?.completed;
+              const pct =
+                saved && !saved.completed && saved.durationSec
+                  ? Math.min(100, (saved.positionSec / saved.durationSec) * 100)
+                  : 0;
               return (
                 <button
                   key={ep.episodeId ?? ep.number}
@@ -128,20 +138,35 @@ export default function Episodes({
                     ep.episodeId && router.push(`/watch/${ep.episodeId}`)
                   }
                   className={cn(
-                    "h-10 rounded-lg border text-sm font-semibold tabular-nums transition disabled:opacity-40",
+                    "relative h-10 overflow-hidden rounded-lg border text-sm font-semibold tabular-nums transition disabled:opacity-40",
                     isActive
                       ? "border-pink-500 bg-pink-500 text-white"
+                      : watched
+                      ? "border-[#f97316]/40 bg-[#f97316]/10 text-[#fdba74] hover:border-pink-500/60"
                       : "border-white/10 bg-black/30 text-gray-200 hover:border-pink-500/60 hover:text-white",
                     ep.isFiller && !isActive && "text-amber-300",
                   )}
                 >
                   {ep.number}
+                  {pct > 0 && !isActive && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[#f97316] to-[#f94f31]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
         )}
       </div>
+
+      {progress && Object.keys(progress).length > 0 && (
+        <p className="mt-4 border-t border-white/5 pt-3 text-xs text-gray-500">
+          <span className="text-[#fdba74]">Orange</span> episodes are ones you&apos;ve finished.
+        </p>
+      )}
 
       {list.some((ep) => ep.isFiller) && (
         <p className="mt-4 border-t border-white/5 pt-3 text-xs text-gray-500">

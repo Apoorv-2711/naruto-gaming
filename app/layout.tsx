@@ -3,6 +3,8 @@ import { Poppins } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import TanstackProvider from "@/providers/TanstackProvider";
+import { AuthProvider } from "@/providers/AuthProvider";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -39,7 +41,9 @@ export default function RootLayout({
       >
         <TanstackProvider>
           <NextTopLoader showSpinner={false} color="#f97316" />
-          {children}
+          <ToastProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </ToastProvider>
         </TanstackProvider>
       </body>
     </html>

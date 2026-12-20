@@ -7,6 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import Episodes from "./episodes";
 import VideoSection from "./video-section";
 import AnimeInfo from "./anime-info";
+import CommentsSection from "@/components/comments/CommentsSection";
+import { useAnimeProgress } from "@/lib/user-queries";
 
 type Props = {
   id: string;
@@ -26,6 +28,10 @@ export default function HeroSection({ id, searchParams, aboutData }: Props) {
     queryFn: () => getEpisodes(id),
     staleTime: Infinity,
   });
+
+  // Logged-in viewers: which episodes they've watched (guests: query is disabled).
+  const { data: progressList } = useAnimeProgress(id);
+  const progress = Object.fromEntries((progressList ?? []).map((p) => [p.episodeId, p]));
 
   const episodes = episodesRes?.data?.episodes ?? [];
   const activeEpisode = searchParams.ep
@@ -64,11 +70,20 @@ export default function HeroSection({ id, searchParams, aboutData }: Props) {
           nextEpisodeId={nextEpisodeId}
         />
         <AnimeInfo aboutData={aboutData} />
+        {activeEpisode && (
+          <CommentsSection
+            animeId={id}
+            episodeId={activeEpisode}
+            title="Episode discussion"
+            className="rounded-xl border border-white/5 bg-[#13131f] p-4 sm:p-5"
+          />
+        )}
       </div>
       <div className="order-2">
         <Episodes
           episodes={episodesRes?.data}
           activeEpisode={activeEpisode}
+          progress={progress}
           isEpisodesLoading={isEpisodesLoading}
           isEpisodesError={isEpisodesError || !!episodesRes?.error}
         />
