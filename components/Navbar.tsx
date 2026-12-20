@@ -3,14 +3,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutGrid, Menu } from "lucide-react";
+import { Bookmark, Home, LayoutGrid, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import UserMenu from "./auth/UserMenu";
 import { SearchBar } from "./SearchBar";
 
 const NAV_LINKS = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/search", label: "Browse", icon: LayoutGrid },
+  { href: "/watchlist", label: "Watchlist", icon: Bookmark },
 ];
 
 const Navbar = () => {
@@ -113,10 +114,7 @@ const Navbar = () => {
               {label}
             </Link>
           ))}
-          <Avatar className="ml-1 h-9 w-9 ring-1 ring-white/10">
-            <AvatarImage src="https://github.com/shadcn.png" alt="Profile" />
-            <AvatarFallback>NG</AvatarFallback>
-          </Avatar>
+          <UserMenu />
         </div>
       </nav>
     </header>

@@ -3,6 +3,7 @@ import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
 import { Clock5Icon, Mic, PlayCircleIcon, Subtitles, Tv2 } from "lucide-react";
 import Link from "next/link";
 import ExpandableText from "./ExpandableText";
+import WatchlistButton from "./watchlist/WatchlistButton";
 
 type Props = {
   animeData?: ScrapedAnimeAboutInfo;
@@ -91,6 +92,14 @@ export default function Info({ animeData }: Props) {
             >
               <PlayCircleIcon size={16} /> Watch Now
             </Link>
+            {info.id && (
+              <WatchlistButton
+                animeId={info.id}
+                title={info.name ?? info.id}
+                poster={info.poster}
+                type={info.stats.type}
+              />
+            )}
           </div>
 
           <ExpandableText text={info.description ?? ""} />

@@ -25,6 +25,10 @@ import type {
 } from "@/types/scrapper/episodeServers";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
 import { PlayerExtrasProvider, toRange, usePlayerPrefs } from "./player-context";
+import { useAuth } from "@/providers/AuthProvider";
+import { useAnimeProgress } from "@/lib/user-queries";
+import { apiData } from "@/lib/api-client";
+import { useQueryClient } from "@tanstack/react-query";
 
 type Category = "sub" | "dub";
 const AUDIO_PREF_KEY = "naruto-gaming:audio";
@@ -84,6 +88,14 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
   const [serverName, setServerName] = useState<string | null>(null);
   const [isBuffering, setIsBuffering] = useState(false);
   const player = useRef<MediaPlayerInstance>(null);
+
+  // Logged-in viewers: resume from the server (any device) and save progress to it.
+  const { user } = useAuth();
+  const animeId = aboutData?.anime.info.id ?? null;
+  const progressQuery = useAnimeProgress(animeId);
+  const serverPosition =
+    progressQuery.data?.find((p) => p.episodeId === episodeServer?.episodeId)?.positionSec ?? null;
+  const progressReady = !user || !animeId || progressQuery.isFetched;
 
   // Restore the viewer's audio preference after mount (storage is unavailable on the server).
   useEffect(() => {
@@ -294,7 +306,20 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
         // Space/k play, ←/→ seek, ↑/↓ volume, f fullscreen, m mute, c captions, 0-9 jump.
         keyTarget="document"
       >
-        <ResumePosition storageKey={`naruto-gaming:resume:${episodeServer?.episodeId}`} />
+        <ResumePosition
+          storageKey={`naruto-gaming:resume:${episodeServer?.episodeId}`}
+          serverPosition={serverPosition}
+          ready={progressReady}
+        />
+        {user && animeId && episodeServer?.episodeId && (
+          <ServerProgressSync
+            animeId={animeId}
+            animeTitle={aboutData?.anime.info.name ?? null}
+            animePoster={aboutData?.anime.info.poster ?? null}
+            episodeId={episodeServer.episodeId}
+            episodeNumber={episodeServer.episodeNo || null}
+          />
+        )}
         <MediaProvider>
           <Poster
             className="absolute inset-0 block h-full w-full rounded-md object-contain opacity-0 transition-opacity data-[visible]:opacity-100"
@@ -416,7 +441,17 @@ export default function VideoPlayer({ episodeServer, aboutData, onNext = null, o
  * Saves where the viewer is in this episode and jumps back there next time.
  * Positions in the first 10 s or the last 30 s are not worth resuming.
  */
-function ResumePosition({ storageKey }: { storageKey: string }) {
+function ResumePosition({
+  storageKey,
+  serverPosition,
+  ready,
+}: {
+  storageKey: string;
+  /** position saved to the viewer's account (wins over this browser's copy) */
+  serverPosition: number | null;
+  /** false while the account's progress is still loading */
+  ready: boolean;
+}) {
   const remote = useMediaRemote();
   const canPlay = useMediaState("canPlay");
   const duration = useMediaState("duration");
@@ -429,15 +464,18 @@ function ResumePosition({ storageKey }: { storageKey: string }) {
   }, [storageKey]);
 
   useEffect(() => {
-    if (!canPlay || !duration || restored.current) return;
+    if (!canPlay || !duration || restored.current || !ready) return;
     restored.current = true;
-    try {
-      const saved = Number(window.localStorage.getItem(storageKey));
-      if (saved > 10 && saved < duration - 30) remote.seek(saved);
-    } catch {
-      /* storage blocked */
+    let saved = serverPosition ?? 0;
+    if (!saved) {
+      try {
+        saved = Number(window.localStorage.getItem(storageKey));
+      } catch {
+        /* storage blocked */
+      }
     }
-  }, [canPlay, duration, storageKey, remote]);
+    if (saved > 10 && saved < duration - 30) remote.seek(saved);
+  }, [canPlay, duration, storageKey, remote, ready, serverPosition]);
 
   useEffect(() => {
     if (!restored.current || !duration) return;
@@ -450,6 +488,81 @@ function ResumePosition({ storageKey }: { storageKey: string }) {
       /* storage blocked */
     }
   }, [currentTime, duration, storageKey]);
+
+  return null;
+}
+
+/**
+ * Saves progress to the viewer's account: every ~15 s while playing, on pause,
+ * and when the tab is hidden/closed. The API marks an episode finished at 90%.
+ */
+function ServerProgressSync({
+  animeId,
+  animeTitle,
+  animePoster,
+  episodeId,
+  episodeNumber,
+}: {
+  animeId: string;
+  animeTitle: string | null;
+  animePoster: string | null;
+  episodeId: string;
+  episodeNumber: number | null;
+}) {
+  const qc = useQueryClient();
+  const paused = useMediaState("paused");
+  const duration = useMediaState("duration");
+  const currentTime = useMediaState("currentTime");
+  const latest = useRef({ currentTime: 0, duration: 0 });
+  const lastSent = useRef(-1);
+  latest.current = { currentTime, duration };
+
+  // reset when the episode changes
+  useEffect(() => {
+    lastSent.current = -1;
+  }, [episodeId]);
+
+  useEffect(() => {
+    const save = (unloading = false) => {
+      const { currentTime: pos, duration: dur } = latest.current;
+      if (!dur || pos < 5 || Math.abs(pos - lastSent.current) < 3) return;
+      lastSent.current = pos;
+      apiData("/progress", {
+        method: "PUT",
+        keepalive: unloading,
+        body: {
+          animeId,
+          episodeId,
+          episodeNumber,
+          positionSec: Math.floor(pos),
+          durationSec: Math.floor(dur),
+          animeTitle: animeTitle ?? undefined,
+          animePoster: animePoster ?? undefined,
+        },
+      })
+        .then(() => {
+          qc.invalidateQueries({ queryKey: ["user", "continue"] });
+          qc.invalidateQueries({ queryKey: ["user", "progress", animeId] });
+        })
+        .catch(() => {
+          /* progress is best-effort: never interrupt playback */
+        });
+    };
+
+    const onHide = () => document.visibilityState === "hidden" && save(true);
+    const onPageHide = () => save(true);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    const timer = !paused ? window.setInterval(() => save(), 15_000) : undefined;
+    if (paused) save(); // pause (or first mount while paused)
+
+    return () => {
+      if (timer) window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+      save(true); // episode switch / unmount
+    };
+  }, [paused, animeId, animeTitle, animePoster, episodeId, episodeNumber, qc]);
 
   return null;
 }
