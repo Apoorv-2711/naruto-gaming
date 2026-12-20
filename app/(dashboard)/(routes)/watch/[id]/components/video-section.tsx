@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrapedEpisodeServers } from "@/types/scrapper/episodeServers";
 import { ScrapedAnimeAboutInfo } from "@/types/scrapper/animeAboutInfo";
 import VideoPlayer from "./video-player";
+import WatchlistButton from "@/components/watchlist/WatchlistButton";
 
 type Props = {
   episodeServer?: ScrapedEpisodeServers;
@@ -52,7 +53,16 @@ export default function VideoSection({
             ) : null}
           </h2>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {aboutData?.anime.info.id && (
+            <WatchlistButton
+              size="compact"
+              animeId={aboutData.anime.info.id}
+              title={aboutData.anime.info.name ?? aboutData.anime.info.id}
+              poster={aboutData.anime.info.poster}
+              type={aboutData.anime.info.stats.type}
+            />
+          )}
           <button
             type="button"
             className={navButton}
