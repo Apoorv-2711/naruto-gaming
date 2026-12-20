@@ -50,3 +50,11 @@ Scraper `actions/*`, `server/*`, the home page's sample `CommentSection` carouse
 Sign-up form gained a username field with the live check; the profile editor's username field uses the same component.
 Files: `lib/use-username-check.ts`, `components/auth/UsernameField.tsx` (new); `components/auth/AuthDialog.tsx`, `AuthField.tsx`,
 `providers/AuthProvider.tsx`, `app/(dashboard)/(routes)/profile/page.tsx` (modified).
+
+## Staff panel (branch `feat/staff-panel`)
+New: `types/staff.ts`, `lib/staff.ts`, `lib/staff-queries.ts`, `components/staff/*` (StaffShell, MemberPanel, MemberLookup, ActionDialog, AuditRow,
+RoleBadge, ReportUserDialog, bits), routes `mod/{layout,page,comments,users,members}` and `admin/{layout,page,team,audit}` under `app/(dashboard)/(routes)/`.
+Modified: `types/user.ts` (Me role fields), `lib/api-client.ts` (readable MUTED message), `components/auth/UserMenu.tsx` (rank badge + Moderation/Admin links),
+`components/comments/CommentsSection.tsx` (muted banner), `components/comments/CommentItem.tsx` (Remove (mod)),
+`app/(dashboard)/(routes)/user/[username]/page.tsx` (staff badge, Report, Moderate), `profile/page.tsx` (rank badge).
+No packages added. See `07-staff-panel.md`.

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Bookmark, History, LogIn, LogOut, User, UserPlus } from "lucide-react";
+import { Bookmark, Crown, History, LogIn, LogOut, Shield, User, UserPlus } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +13,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/providers/AuthProvider";
 import { useToast } from "@/providers/ToastProvider";
 import UserAvatar from "./UserAvatar";
+import RoleBadge from "@/components/staff/RoleBadge";
+import { canAdmin, canModerate } from "@/lib/staff";
 
 const itemClass =
   "cursor-pointer gap-2.5 rounded-lg px-3 py-2 text-sm text-zinc-200 focus:bg-white/10 focus:text-white";
@@ -67,7 +69,10 @@ export default function UserMenu() {
         <DropdownMenuLabel className="flex items-center gap-3 px-3 py-2.5">
           <UserAvatar name={name} src={p.avatarUrl} className="h-10 w-10" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{name}</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
+              <span className="truncate">{name}</span>
+              <RoleBadge role={user.role} className="shrink-0" />
+            </p>
             <p className="truncate text-xs font-normal text-zinc-400">@{p.username}</p>
           </div>
         </DropdownMenuLabel>
@@ -87,6 +92,23 @@ export default function UserMenu() {
             <History size={16} className="text-[#fdba74]" /> Continue watching
           </Link>
         </DropdownMenuItem>
+        {canModerate(user) && (
+          <>
+            <DropdownMenuSeparator className="bg-white/10" />
+            <DropdownMenuItem asChild className={itemClass}>
+              <Link href="/mod">
+                <Shield size={16} className="text-sky-300" /> Moderation
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+        {canAdmin(user) && (
+          <DropdownMenuItem asChild className={itemClass}>
+            <Link href="/admin">
+              <Crown size={16} className="text-[#fdba74]" /> Admin
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator className="bg-white/10" />
         <DropdownMenuItem
           className={`${itemClass} text-red-300 focus:bg-red-500/15 focus:text-red-200`}

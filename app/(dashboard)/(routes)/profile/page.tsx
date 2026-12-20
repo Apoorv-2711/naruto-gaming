@@ -20,6 +20,7 @@ import SignInPrompt from "@/components/auth/SignInPrompt";
 import UserAvatar from "@/components/auth/UserAvatar";
 import AuthField from "@/components/auth/AuthField";
 import UsernameField from "@/components/auth/UsernameField";
+import RoleBadge from "@/components/staff/RoleBadge";
 import { isBlocking, type UsernameCheckState } from "@/lib/use-username-check";
 import { STATUS_ICON } from "@/components/watchlist/status";
 import { ME_KEY, useAuth } from "@/providers/AuthProvider";
@@ -151,7 +152,10 @@ function ProfileEditor({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
             className="h-28 w-28 text-3xl ring-4 ring-[#0f0f0f] sm:h-32 sm:w-32"
           />
           <div className="min-w-0 flex-1 pb-1">
-            <h1 className="truncate text-2xl font-extrabold sm:text-3xl">{shownName}</h1>
+            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold sm:text-3xl">
+              <span className="truncate">{shownName}</span>
+              <RoleBadge role={me.role} className="text-xs" />
+            </h1>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
               <span>@{p.username}</span>
               <span className="inline-flex items-center gap-1">

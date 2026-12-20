@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { Flame, LogIn, MessageSquare, Sparkles } from "lucide-react";
+import { BellOff, Flame, LogIn, MessageSquare, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import UserAvatar from "@/components/auth/UserAvatar";
 import { useAuth } from "@/providers/AuthProvider";
@@ -95,7 +95,20 @@ export default function CommentsSection({ animeId, episodeId, title = "Comments"
         </div>
       </div>
 
-      {user ? (
+      {user && user.mutedUntil && new Date(user.mutedUntil) > new Date() ? (
+        <div className="flex items-start gap-3 rounded-xl border border-sky-400/30 bg-sky-400/10 p-4">
+          <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-400/15 text-sky-300">
+            <BellOff size={17} />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-white">Commenting is paused for your account</p>
+            <p className="text-xs text-zinc-400">
+              A moderator muted you until{" "}
+              {new Date(user.mutedUntil).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}. You can still watch, read and like.
+            </p>
+          </div>
+        </div>
+      ) : user ? (
         <div className="flex gap-3">
           <UserAvatar name={name} src={user.profile.avatarUrl} className="h-10 w-10" />
           <Composer

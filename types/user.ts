@@ -8,11 +8,32 @@ export type Profile = {
   createdAt: string;
 };
 
+export type Role = "user" | "hunter_nin" | "sennin" | "rikudo";
+
+export type Permission =
+  | "reports:view"
+  | "reports:resolve"
+  | "comments:remove"
+  | "users:inspect"
+  | "users:warn"
+  | "users:mute"
+  | "users:ban"
+  | "roles:assign_hunter_nin"
+  | "roles:assign_sennin"
+  | "audit:view";
+
 export type Me = {
   id: string;
   email: string;
   emailVerified: boolean;
   profile: Profile;
+  /** live role from the API (never cached for long): user | hunter_nin | sennin | rikudo */
+  role: Role;
+  roleLabel: string;
+  isStaff: boolean;
+  permissions: Permission[];
+  /** set while a moderator's mute is active */
+  mutedUntil: string | null;
 };
 
 export const WATCH_STATUSES = [

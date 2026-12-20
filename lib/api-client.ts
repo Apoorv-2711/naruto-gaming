@@ -83,11 +83,12 @@ export async function api<T = unknown>(path: string, opts: Options = {}): Promis
     /* empty body */
   }
   if (!res.ok) {
-    throw new ApiError(
-      json?.message || `Request failed (${res.status})`,
-      res.status,
-      json?.code
-    );
+    // muted by a moderator: show a readable local time instead of the raw ISO string
+    const message =
+      json?.code === "MUTED" && json?.mutedUntil
+        ? `You're muted until ${new Date(json.mutedUntil).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}, so you can't comment right now.`
+        : json?.message || `Request failed (${res.status})`;
+    throw new ApiError(message, res.status, json?.code);
   }
   return json as T;
 }

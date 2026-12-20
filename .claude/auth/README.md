@@ -3,7 +3,7 @@
 Everything the Next.js app does for user accounts. The backend half (database, endpoints, security) is documented in the API repo:
 `../naruto-gaming-api/.claude/auth/` (start with its `03-api-reference.md`).
 
-Branch that introduced this: `feat/user-auth`.
+Branches: `feat/user-auth` (accounts UI), `feat/staff-panel` (moderation + admin).
 
 | File | What's in it |
 |---|---|
@@ -13,6 +13,7 @@ Branch that introduced this: `feat/user-auth`.
 | [04-extending.md](04-extending.md) | Recipes: gate a new action, add a provider button, add a user query, avatar upload, etc. |
 | [05-testing-checklist.md](05-testing-checklist.md) | Manual click-through to run before shipping (this was not browser-tested when written) |
 | [06-changelog.md](06-changelog.md) | Files added / changed by the feature |
+| [07-staff-panel.md](07-staff-panel.md) | `/mod` and `/admin`: moderation queues, member actions, roles, audit log, and where staff features appear on the site |
 
 ## Golden rule
 

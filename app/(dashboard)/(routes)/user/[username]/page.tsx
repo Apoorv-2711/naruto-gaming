@@ -2,8 +2,12 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Lock, Pencil, UserX } from "lucide-react";
+import { CalendarDays, Flag, Lock, Pencil, Shield, UserX } from "lucide-react";
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import RoleBadge from "@/components/staff/RoleBadge";
+import ReportUserDialog from "@/components/staff/ReportUserDialog";
+import { hasPermission } from "@/lib/staff";
 import UserAvatar from "@/components/auth/UserAvatar";
 import { useAuth } from "@/providers/AuthProvider";
 import { ApiError, apiData } from "@/lib/api-client";
@@ -16,11 +20,13 @@ type PublicProfile = {
   bio?: string | null;
   isPublic: boolean;
   createdAt?: string;
+  staffBadge?: { role: "hunter_nin" | "sennin" | "rikudo"; label: string } | null;
 };
 
 export default function PublicProfilePage({ params }: { params: { username: string } }) {
   const username = decodeURIComponent(params.username);
-  const { user } = useAuth();
+  const { user, openAuth } = useAuth();
+  const [reporting, setReporting] = useState(false);
   const q = useQuery({
     queryKey: ["public-profile", username.toLowerCase()],
     queryFn: () => apiData<PublicProfile>(`/users/${encodeURIComponent(username)}`),
@@ -73,8 +79,9 @@ export default function PublicProfilePage({ params }: { params: { username: stri
                 className="h-28 w-28 text-3xl ring-4 ring-[#0f0f0f] sm:h-32 sm:w-32"
               />
               <div className="min-w-0 flex-1 pb-1">
-                <h1 className="truncate text-2xl font-extrabold sm:text-3xl">
-                  {q.data.displayName || q.data.username}
+                <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-extrabold sm:text-3xl">
+                  <span className="truncate">{q.data.displayName || q.data.username}</span>
+                  <RoleBadge role={q.data.staffBadge?.role} className="text-xs" />
                 </h1>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-zinc-400">
                   <span>@{q.data.username}</span>
@@ -85,15 +92,35 @@ export default function PublicProfilePage({ params }: { params: { username: stri
                   )}
                 </p>
               </div>
-              {mine && (
+              {mine ? (
                 <Link
                   href="/profile"
                   className="inline-flex h-10 items-center gap-2 self-start rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium transition hover:bg-white/10 sm:self-end"
                 >
                   <Pencil size={14} /> Edit profile
                 </Link>
+              ) : (
+                <div className="flex gap-2 self-start sm:self-end">
+                  {hasPermission(user, "users:inspect") && (
+                    <Link
+                      href={`/mod/members?u=${q.data.username}`}
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-4 text-sm font-medium text-sky-300 transition hover:bg-sky-400/20"
+                    >
+                      <Shield size={14} /> Moderate
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => (user ? setReporting(true) : openAuth("signin", "Sign in to report someone."))}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                  >
+                    <Flag size={14} /> Report
+                  </button>
+                </div>
               )}
             </div>
+
+            <ReportUserDialog username={q.data.username} open={reporting} onOpenChange={setReporting} />
 
             {q.data.isPublic ? (
               <div className="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#161616] p-5 sm:p-6">
