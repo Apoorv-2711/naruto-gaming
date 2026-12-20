@@ -42,6 +42,8 @@ type Props = {
   onChanged: () => void;
 };
 
+import { hasPermission } from "@/lib/staff";
+
 const REPORT_REASONS = ["Spam", "Harassment or hate", "Unmarked spoiler", "Something else"];
 
 export default function CommentItem({ comment: c, rootId, isReply, onChanged }: Props) {
@@ -234,9 +236,16 @@ export default function CommentItem({ comment: c, rootId, isReply, onChanged }: 
                       </DropdownMenuItem>
                     </>
                   ) : (
-                    <DropdownMenuItem onSelect={() => setReporting(true)} className="cursor-pointer gap-2 rounded-lg text-sm focus:bg-white/10 focus:text-white">
-                      <Flag size={14} /> Report
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem onSelect={() => setReporting(true)} className="cursor-pointer gap-2 rounded-lg text-sm focus:bg-white/10 focus:text-white">
+                        <Flag size={14} /> Report
+                      </DropdownMenuItem>
+                      {hasPermission(user, "comments:remove") && (
+                        <DropdownMenuItem onSelect={() => setConfirmDelete(true)} className="cursor-pointer gap-2 rounded-lg text-sm text-red-300 focus:bg-red-500/15 focus:text-red-200">
+                          <Trash2 size={14} /> Remove (mod)
+                        </DropdownMenuItem>
+                      )}
+                    </>
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>

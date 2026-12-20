@@ -48,3 +48,17 @@ Start both servers (see README). Use a throwaway email.
 ## Cross-site (before deploying)
 - [ ] Frontend on its production domain, API with `AUTH_CROSS_SITE=true` and the right CORS origin: sign in works in Chrome and in Safari
   (Safari should fall back to the bearer token; check `localStorage["naruto-gaming:auth-token"]`)
+
+## Staff panel (needs the API with migration 0002 and at least one Rikudo, see the API's `09` doc)
+- [ ] Member: avatar menu has no Moderation/Admin; opening `/mod` or `/admin` shows "Staff only"
+- [ ] Guest: `/mod` shows the sign-in prompt
+- [ ] Hunter-nin: menu shows **Moderation** only; `/admin` shows "Admins only" with a link back
+- [ ] Sennin / Rikudo: both links; header switch link works; rank badge shows in menu and on `/profile`
+- [ ] Report a comment and a user from a second account; both show up in `/mod/comments` and `/mod/users`
+- [ ] Remove a comment: it shows as removed everywhere, the report moves to the "Removed" tab, an audit entry appears (admin)
+- [ ] Mute a member for 1 day: their composer is replaced by the blue banner, posting returns the readable "muted until" message; Unmute restores it
+- [ ] Ban a member: they're signed out on their next request; Unban lets them in again
+- [ ] A Hunter-nin looking up a Sennin or another Hunter-nin sees read-only with the explanation
+- [ ] `/admin/team?u=name`: Sennin can make a Hunter-nin; only Rikudo sees "Make Sennin"; Rikudo rows have no role buttons
+- [ ] Demote a Hunter-nin while they're on `/mod`: their next click shows the permission error (live role, not cached)
+- [ ] `/admin/audit`: filter chips, "Audit trail" link from a member, load more
