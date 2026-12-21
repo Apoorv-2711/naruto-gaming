@@ -18,7 +18,7 @@ const nextConfig = {
   // },
 
   reactStrictMode: true,
-  swcMinify: true,
+  serverExternalPackages: ["cheerio"],
   compiler: {
     removeConsole: process.env.NODE_ENV !== "development",
   },

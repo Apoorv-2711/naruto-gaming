@@ -8,13 +8,13 @@ import CommentsSection from "@/components/comments/CommentsSection";
 import { QueryClient } from "@tanstack/react-query";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 const anime = async (props: Props) => {
-  const { id } = props.params;
+  const { id } = await props.params;
 
   const queryClient = new QueryClient();
   const data = await queryClient.fetchQuery({

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Flag, Lock, Pencil, Shield, UserX } from "lucide-react";
 import { useState } from "react";
@@ -23,8 +24,9 @@ type PublicProfile = {
   staffBadge?: { role: "hunter_nin" | "sennin" | "rikudo"; label: string } | null;
 };
 
-export default function PublicProfilePage({ params }: { params: { username: string } }) {
-  const username = decodeURIComponent(params.username);
+export default function PublicProfilePage() {
+  const params = useParams<{ username: string }>();
+  const username = decodeURIComponent(params?.username ?? "");
   const { user, openAuth } = useAuth();
   const [reporting, setReporting] = useState(false);
   const q = useQuery({

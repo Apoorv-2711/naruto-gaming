@@ -53,9 +53,9 @@ function pageWindow(current: number, total: number): (number | "…")[] {
 }
 
 export default async function SearchPage(props: {
-  searchParams: SearchParams;
+  searchParams: Promise<SearchParams>;
 }) {
-  const params = props.searchParams;
+  const params = await props.searchParams;
   const q = one(params.q);
   const page = Math.max(1, Number(one(params.page)) || 1);
   const data = await getResults(params);

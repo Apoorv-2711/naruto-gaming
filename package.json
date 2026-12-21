@@ -8,14 +8,6 @@
     "start": "next start",
     "lint": "next lint"
   },
-  "overrides": {
-    "undici": "5.28.4"
-  },
-  "yarn": {
-    "overrides": {
-      "undici": "5.28.4"
-    }
-  },
   "dependencies": {
     "@mantine/hooks": "^7.4.0",
     "@radix-ui/react-avatar": "^1.0.4",
@@ -50,7 +42,7 @@
     "http-errors": "^2.0.0",
     "lucide-react": "^0.303.0",
     "media-icons": "^1.1.5",
-    "next": "14.0.4",
+    "next": "15.5.31",
     "next-pwa": "^5.6.0",
     "nextjs-toploader": "^1.6.4",
     "react": "^18",
@@ -74,7 +66,7 @@
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
-    "eslint-config-next": "14.0.4",
+    "eslint-config-next": "15.5.31",
     "postcss": "^8",
     "tailwindcss": "^3.3.0",
     "typescript": "^5"
